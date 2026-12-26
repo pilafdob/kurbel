@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Kurbel doesn't work as it should.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove anything personal first, such as names in file paths. For security problems, use [a private report](https://github.com/pilafdob/kurbel/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What did you see, and what did you expect? Quote the exact message if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Ask Claude "…"
+        2. It calls the tool …
+        3. See …
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app was involved?
+      options: [Final Cut Pro, Motion, Compressor, Pixelmator Pro, Logic Pro, Blender, "Keynote, Pages or Numbers", Affinity, "Kurbel itself or the setup"]
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Versions
+      description: "Your macOS version, and the result of the status tool. Ask your agent for it, or run: ~/Applications/Kurbel.app/Contents/Helpers/kurbel call status"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "The last lines of ~/Library/Logs/Kurbel/bridge.log, if they help. They contain file paths."
+      render: text

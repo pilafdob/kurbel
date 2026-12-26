@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15">
+  <title>Drawing of the test edit, seven seconds long</title>
+  <style>.g{fill:#6b5560}.l{stroke:#cfc7cb}.t{fill:#2a0716}.tt{fill:#fff}.v{fill:#a99aa1}.m{fill:#cfc4c9}.c{fill:#2a0716}
+  @media (prefers-color-scheme:dark){.g{fill:#c3b3ba}.l{stroke:#594f54}.t{fill:#f4eef1}.tt{fill:#2a0716}.v{fill:#9b8c93}.m{fill:#6a5d63}.mt{fill:#fff}}</style>
+  <path class="l" d="M10.500 4v16M116.500 4v16M222.500 4v16M328.500 4v16M434.500 4v16M540.500 4v16M646.500 4v16"/>
+  <g class="g"><text x="16" y="17">0 s</text><text x="122" y="17">1</text><text x="228" y="17">2</text><text x="334" y="17">3</text><text x="440" y="17">4</text><text x="546" y="17">5</text><text x="652" y="17">6</text></g>
+  <g class="t"><rect x="63" y="30" width="210" height="38" rx="4"/><rect x="381" y="30" width="104" height="38" rx="4"/></g>
+  <g class="tt"><text x="73" y="54">Hello &amp; welcome</text><text x="391" y="54">On the still</text></g>
+  <g class="v"><rect x="10" y="74" width="316" height="76" rx="4"/><rect x="328" y="74" width="210" height="76" rx="4"/><rect x="540" y="74" width="210" height="76" rx="4"/></g>
+  <g class="c"><text x="20" y="98">Camera</text><text x="338" y="98">Still</text><text x="550" y="98">Other clip</text></g>
+  <rect class="m" x="10" y="156" width="634" height="38" rx="4"/><text class="c mt" x="20" y="180">Music, −18 dB</text>
+</svg>

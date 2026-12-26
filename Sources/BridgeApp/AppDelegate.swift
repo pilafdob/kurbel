@@ -1,0 +1,91 @@
+import AppKit
+import BridgeCore
+import BridgeHost
+import StudioKit
+import SwiftUI
+
+/// Owns the host and the windows. Nothing opens and nothing is asked at launch.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model: AppModel
+    private(set) lazy var approval = ApprovalPanel(model: model)
+    private(set) lazy var settings = SettingsWindow(model: model)
+    private(set) lazy var status = StatusMenu(model: model) { [weak self] in self?.approval.focus() }
+    private(set) var activity: NSWindow?
+    private lazy var border = ControlBorder(model: model)
+
+    init(store: PolicyStore = KeychainStore(service: Bundle.main.bundleIdentifier ?? Product.command)) {
+        let gate = Gate(store: store)
+        model = AppModel(host: AgentHost(gate: gate, background: { VideoTools.all + StudioTools.all }, screen: .live(gate)))
+        super.init()
+        model.showSettings = { [weak self] in self?.settings.show($0) }
+        model.showActivity = { [weak self] in self?.showActivity() }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Compressor.holderExecutable = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/\(Product.command)")
+        NSApp.mainMenu = makeMainMenu()
+        _ = approval
+        status.show()
+        border.start()
+        let monitor = DispatchQueue(label: "Kurbel render monitor", qos: .utility)
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let host = model.host
+            monitor.async { host.checkRenders() }
+            // macOS doesn't report permission changes, so look again while someone can see them.
+            if NSApp.isActive { model.refresh() }
+        }
+        do { try BridgeSocket.listen(model.host.serve) } catch { Log.write("host: \(error)"); NSApp.terminate(nil) }
+        model.refresh()
+        Log.write("app started")
+    }
+
+    /// Opening the app again, for example from Finder, helps when the menu bar has no room for the icon.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        showActivity()
+        return false
+    }
+
+    func showActivity() {
+        let window = activity ?? makeActivity()
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func makeActivity() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: ActivityView(model: model)))
+        window.title = "Activity"
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.toolbarStyle = .unified
+        window.isReleasedWhenClosed = false
+        window.setContentSize(NSSize(width: 760, height: 520))
+        window.center()
+        window.setFrameAutosaveName("Activity")
+        activity = window
+        return window
+    }
+
+    /// Not visible for a menu bar app, but it gives our windows their usual shortcuts.
+    private func makeMainMenu() -> NSMenu {
+        let main = NSMenu()
+        func add(_ title: String, _ items: [NSMenuItem]) {
+            let menu = NSMenu(title: title), parent = NSMenuItem()
+            items.forEach(menu.addItem)
+            parent.submenu = menu
+            main.addItem(parent)
+        }
+        func item(_ title: String, _ action: Selector, _ key: String, _ target: AnyObject? = nil) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+            item.target = target
+            return item
+        }
+        add(Product.name, [item("About \(Product.name)", #selector(StatusMenu.showAbout), "", status), .separator(),
+                           item("Settings…", #selector(StatusMenu.showSettings), ",", status), .separator(),
+                           item("Quit \(Product.name)", #selector(NSApplication.terminate(_:)), "q")])
+        add("Edit", [item("Copy", #selector(NSText.copy(_:)), "c"), item("Select All", #selector(NSText.selectAll(_:)), "a")])
+        add("Agents", [item("Answer Request…", #selector(StatusMenu.answerRequest), "r", status), item("Stop All Agents", #selector(StatusMenu.stopAll), ".", status)])
+        add("Window", [item("Close", #selector(NSWindow.performClose(_:)), "w"), item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"),
+                       .separator(), item("Activity", #selector(StatusMenu.showActivity), "1", status)])
+        return main
+    }
+}

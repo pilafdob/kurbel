@@ -1,0 +1,16 @@
+name: Something it should do
+description: A job in one of the apps that agents can't do yet.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What would you ask your agent to do?
+      placeholder: "Add a cross dissolve between every clip in this timeline."
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it by hand today?
+      description: The app, the menus and the steps. This tells us where to look for a way in.

@@ -1,0 +1,19 @@
+# Builds
+.build/
+.build-*/
+.swiftpm/
+DerivedData/
+xcuserdata/
+__pycache__/
+*.pyc
+
+# Mac and local settings
+.DS_Store
+.claude/settings.local.json
+
+# Never commit keys or certificates
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+.env*

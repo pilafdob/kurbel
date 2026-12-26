@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurbel: AI agents in Final Cut Pro, Motion and other creative apps</title>
+<meta name="description" content="A Mac menu bar app that lets Claude and other AI agents build Final Cut Pro timelines, edit Motion titles and work in Pixelmator Pro. Unofficial and in development.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5508f">
+<link rel="canonical" href="https://pilafdob.github.io/kurbel/">
+<link rel="icon" href="media/logo.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kurbel: AI agents in Final Cut Pro, Motion and other creative apps">
+<meta property="og:description" content="Agents build timelines, change Motion titles and render them in the background. Unofficial and in development.">
+<meta property="og:url" content="https://pilafdob.github.io/kurbel/">
+<meta property="og:image" content="https://pilafdob.github.io/kurbel/media/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="The words: Let the sun go down. Beside them, a flat drawing of a harbour in the evening with an orange sun half below the sea, titled August.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<div class="stage">
+  <header class="wrap top">
+    <a class="name" href="#main"><img src="media/logo.svg" alt="" width="44" height="44">Kurbel</a>
+    <nav aria-label="Main"><a href="#install">Install</a><a href="https://github.com/pilafdob/kurbel">GitHub</a></nav>
+  </header>
+
+  <main id="main" class="wrap hero">
+    <div class="words">
+      <h1>Let the sun go&nbsp;down</h1>
+      <p>Kurbel lets AI agents, Claude first, work in the creative apps on your Mac. One of them drew this title in Pixelmator Pro, then moved the sun and rendered it as a Motion project. The frames here are the ones that came out.</p>
+      <p>Kurbel is German for the hand crank on early film cameras. <span id="turn-hint" hidden>One turn took eight pictures. Try it.</span></p>
+      <button type="button" id="turn" hidden>Turn the crank</button>
+    </div>
+    <div class="camera">
+      <canvas id="screen" width="640" height="800" hidden></canvas>
+      <img id="still" src="media/sun/00.webp" width="640" height="800" alt="Flat drawing of a harbour by day: a lighthouse, a small sailing boat and a huge pale yellow sun over a blue sea. The title says August. When the crank turns, the sun sinks into the sea, the sky goes from blue to pink to nearly black, and the lamp in the lighthouse comes on.">
+      <svg class="crank" id="crank" viewBox="6 12 58 68" aria-hidden="true" focusable="false">
+        <path id="arm" d="M2 46 H27 V20 H36"/><path id="grip" class="grip" d="M41 20 H56"/>
+      </svg>
+    </div>
+  </main>
+</div>
+
+<section class="wrap" id="state">
+  <p class="big">Version 0.2.0 is in development. Final Cut Pro, Motion, Pixelmator Pro, Logic Pro and Blender have passed tests with the real apps, and <a href="#today">the table</a> says how far each one goes. There is no download yet: you <a href="#install">build it yourself, or let your AI do it</a>.</p>
+</section>
+
+<section class="wrap" id="motion">
+  <h2>How that sentence became a movie</h2>
+  <div class="split">
+    <ol class="steps">
+      <li><b>Draw</b> The agent put the harbour together from simple shapes in Pixelmator Pro and saved it as a Motion project. It can also start from a Motion template or a project of yours.</li>
+      <li><b>Read</b> It listed what is in the project: sky, sun, sea, lighthouse, boat, title, each with its position and colour.</li>
+      <li><b>Change</b> It set keyframes: where the sun is at each moment, and which colour everything has by then. That made a new file. The drawing stayed as it was.</li>
+      <li><b>Render</b> Compressor made the movie in the background. Four seconds took 11 to 15 seconds on the Mac this was built on.</li>
+      <li><b>Look</b> The agent got frames back as pictures and corrected what it didn't like. The first evening sky turned greenish on its way to pink.</li>
+    </ol>
+    <figure>
+      <div id="movie"><img src="media/sun/poster.webp" width="720" height="900" alt="The harbour in the evening. The sun is orange and mostly below the horizon, and the lamp in the lighthouse is on."></div>
+      <a class="button" id="play" href="media/sun/sun.mp4">Play the movie</a>
+      <figcaption>The rendered movie, four seconds without sound.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap" id="timeline">
+  <h2>Name the files and the seconds, open the edit in Final Cut Pro</h2>
+  <p class="ask">“Three seconds of the camera clip, then the still for two, then two seconds of the other clip. Put ‘Hello &amp; welcome’ over the start and ‘On the still’ over the picture. Music underneath, quiet.”</p>
+  <figure>
+    <div class="cut" role="img" aria-label="Timeline of seven seconds. Titles: Hello and welcome from 0.5 to 2.5 seconds, On the still from 3.5 to 4.5. Video: camera clip from 0 to 3, still from 3 to 5, second clip from 5 to 7. Music from 0 to 6.">
+      <div class="ruler"><i>0 s</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div>
+      <div class="lane titles"><b class="t" style="--at:.5;--for:2">Hello &amp; welcome</b><b class="t" style="--at:3.5;--for:1">On the still</b></div>
+      <div class="lane tall"><b class="v" style="--at:0;--for:3">Camera</b><b class="v" style="--at:3;--for:2">Still</b><b class="v" style="--at:5;--for:2">Other clip</b></div>
+      <div class="lane"><b class="m" style="--at:0;--for:6">Music, −18 dB</b></div>
+    </div>
+    <figcaption>A drawing to scale, not a screenshot. The numbers come from the project's test edit. Final Cut Pro accepted it and, when asked, gave back the same lengths: 3, 2 and 2 seconds.</figcaption>
+  </figure>
+  <p>The result is a new Final Cut library with a normal timeline in it, so you can keep editing by hand. An agent can also change a timeline you already have. It saves the new version as a project of its own.</p>
+</section>
+
+<section class="wrap" id="today">
+  <h2>What works today, and what doesn't</h2>
+  <table>
+    <thead><tr><th scope="col">App</th><th scope="col">Tried with the real app</th><th scope="col">Built, but not tried yet</th><th scope="col">Not there</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Final Cut Pro</th><td>New timelines with clips, titles, sound, transitions, effects, fades and captions. Trimming, moving, splitting and replacing clips in a copy of a timeline. A rough picture of a timeline without opening the app. Handing an edit to Final Cut Pro while it's open.</td><td></td><td>Exporting the finished movie: you do that with File &gt; Share.</td></tr>
+      <tr><th scope="row">Motion and Compressor</th><td>Changing text and colours, keyframes, copying and removing objects, pictures and movies in drop zones. Your own titles for Final Cut Pro. Rendering to H.264 and ProRes.</td><td></td><td>Curved keyframes. New layers inside Motion: they come from a template or from Pixelmator Pro. Two renders at once, or any while Compressor is open.</td></tr>
+      <tr><th scope="row">Pixelmator Pro</th><td>Layers, text, colour adjustments and effects. Removing a background, reading QR codes. Export to PNG, JPEG, PSD and Motion.</td><td>Finding a face in a photo.</td><td></td></tr>
+      <tr><th scope="row">Logic Pro</th><td>Writing music as MIDI, reading it, and turning it into sound with the Mac's own instruments.</td><td>Reading Logic projects, opening files in Logic Pro and moving its mixer.</td><td></td></tr>
+      <tr><th scope="row">Blender</th><td>Reading a scene, adding and changing objects, a preview picture, export to GLB.</td><td>Full renders and the other 3D formats.</td><td></td></tr>
+      <tr><th scope="row">Keynote, Pages, Numbers</th><td></td><td>Export to PDF, pictures, movies and Office files. For editing, Kurbel points your agent to Apple's own server for these apps.</td><td></td></tr>
+      <tr><th scope="row">Affinity</th><td></td><td>Opening a copy, and finding Affinity's own server for agents.</td><td></td></tr>
+      <tr><th scope="row">Clicking inside app windows</th><td>Clicks, drags and typing inside Kurbel's own test app, and taking turns when several agents want the same window.</td><td>The same in other apps. Whether macOS lets it through isn't proven, so it's marked as experimental.</td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Tried on one Mac with macOS 27.4, Final Cut Pro 13.0.1, Motion 7.0, Compressor 6.0, Pixelmator Pro 5.0, Logic Pro 13.0.1 and Blender 5.3.1. Much of the Final Cut part relies on a command line tool that Apple doesn't document, so an update can break it.</p>
+</section>
+
+<section class="wrap" id="control">
+  <h2>What agents may touch</h2>
+  <div class="columns">
+    <div>
+      <h3>Your files</h3>
+      <p>Results are new files. If a name is taken, the tool refuses. Libraries, designs and presentations are opened as copies.</p>
+      <p>There are exceptions. An agent can add a timeline to a Final Cut library you already have, while Final Cut Pro is closed. It can also change a scene you have open in Blender, and work the mixer of a project open in Logic Pro. It's told to do this only when you ask for it, but that is an instruction and not a lock, so keep a backup.</p>
+    </div>
+    <div>
+      <h3>Your apps</h3>
+      <p>Kurbel works without permission to control other apps. For some, such as Pixelmator Pro, macOS asks once whether Kurbel may send them commands. You can turn off each app in Kurbel's menu.</p>
+      <p>Clicking inside windows is optional, off until you choose a single app for it, and still being built. It needs macOS 27.3. Kurbel never asks for the “System &amp; App Protection Override”.</p>
+    </div>
+    <div>
+      <h3>Your yes</h3>
+      <p>Your AI app asks before it uses a tool. Claude Code, for example, does so unless you've allowed it.</p>
+      <p>Before an agent may click in an app you chose, Kurbel asks you too: which agent, which app and why. You allow it for that session, always allow that agent, or deny it. “Stop All Agents” in the menu ends window control and refuses new work until you resume. A render that is already running may finish.</p>
+    </div>
+    <div>
+      <h3>What leaves your Mac</h3>
+      <p>Kurbel itself connects to nothing on the internet. Your agent does: what it reads through these tools, such as file names, title text and frames of your movies, goes to the company behind it, under your account with them.</p>
+      <p>A log of commands and file paths stays on your Mac.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install it</h2>
+  <p class="wide">You need a Mac with macOS 15 or later, though only macOS 27.4 has been tried, and the apps you want to use. To build Kurbel you need Xcode with Swift 6, and an Apple Development certificate: add your Apple Account in Xcode's settings and create one there. These steps are for Claude Code. Other apps that speak MCP are untested.</p>
+  <div class="columns">
+    <div>
+      <h3>Let Claude Code install it</h3>
+      <pre class="prompt" tabindex="0" aria-label="Prompt to copy"><code>Install Kurbel on this Mac for me: https://github.com/pilafdob/kurbel
+
+1. Check that this Mac has macOS 15 or later and Swift 6 or later (swift --version).
+2. Run "security find-identity -v -p codesigning" and look for an "Apple Development" certificate. If there is none, help me make one in Xcode's settings, and wait until I'm done.
+3. Clone the repository somewhere you're allowed to write. Read README.md, scripts/app.sh and scripts/install_staged.py, tell me what the scripts do, and ask if you may run them.
+4. After my yes, run scripts/app.sh. It puts Kurbel in the Applications folder of my home folder and opens it.
+5. Add it to Claude Code with the claude mcp add command from the README.
+6. Ask me to start a new session, call the status tool there and tell me which of my apps it found.
+
+Don't use sudo and don't change any security setting. If a step fails, show me the error first.</code></pre>
+    </div>
+    <div>
+      <h3>Or do it yourself</h3>
+      <pre tabindex="0" aria-label="Commands to build and connect the app"><code>git clone https://github.com/pilafdob/kurbel.git
+cd kurbel
+scripts/app.sh
+claude mcp add kurbel -- ~/Applications/Kurbel.app/Contents/Helpers/kurbel</code></pre>
+      <p>Start a new Claude Code session and ask: “Which of my creative apps can you work with?” Kurbel's menu in the menu bar shows who is connected.</p>
+      <h3>Without a certificate</h3>
+      <p>You can leave the app out. Then you get the tools for Final Cut Pro, Motion, Compressor and Blender, and no menu.</p>
+      <pre tabindex="0" aria-label="Commands to use it without the app"><code>swift build -c release
+claude mcp add kurbel -- "$PWD/.build/release/creator-bridge" serve</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="who">
+  <h2>Who makes it</h2>
+  <p>I'm Filip, <a href="https://github.com/pilafdob">pilafdob</a> on GitHub. I make Kurbel with the help of AI.</p>
+</section>
+
+<footer class="wrap">
+  <nav aria-label="Project"><a href="https://github.com/pilafdob/kurbel/blob/main/SECURITY.md">Report a security problem</a><a href="https://github.com/pilafdob/kurbel/issues">Report a bug</a><a href="https://github.com/pilafdob/kurbel/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/pilafdob/kurbel/blob/main/LICENSE">MIT licence</a></nav>
+  <p>Kurbel is <a href="https://github.com/pilafdob/kurbel/blob/main/LICENSE">MIT licensed</a>. The optional Blender add-on is under GPL-3.0, because it follows the design of <a href="https://github.com/ahujasid/mcp-for-blender">mcp-for-blender</a>.</p>
+  <p>Kurbel is an independent project. It isn't made, approved or supported by Apple, Anthropic or the makers of the other apps. Final Cut Pro, Motion, Compressor, Logic Pro, Pixelmator Pro, Keynote, Pages, Numbers, Xcode and Mac are trademarks of Apple Inc. Claude is a trademark of Anthropic. Blender and Affinity belong to their owners.</p>
+</footer>
+<script src="crank.js"></script>
+</body>
+</html>

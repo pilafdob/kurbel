@@ -1,0 +1,1500 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE ozxmlscene>
+<ozml version="5.2">
+
+<factory id="1" uuid="712462a4323911d78f8400039389b702">
+	<description>Shape</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="2" uuid="10405f52139811d8b4db000a95af9f7e">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="3" uuid="0e8d443513b611d89395000a95af9f7e">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="4" uuid="27f3ee8b229211d7925a00039389b702">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="5" uuid="558f10b4a1c011d7998900039389b702">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="6" uuid="878a64bd193011d8bac3000a95af9f7e">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="7" uuid="fdc1944b229111d7b1c300039389b702">
+	<description>Channel</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="8" uuid="babfc7777f4711d7aaa7000393833f6a">
+	<description>Text</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="9" uuid="044beba5ad3211d7ac9b000393833f6a">
+	<description>Style</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="10" uuid="66fc0d6af6a911d6a7a7000393670732">
+	<description>Image</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="11" uuid="0dcc884c286f11d8ab08000a9598188a">
+	<description>Image Mask</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="12" uuid="deca4859b16011d7a12d0003936f6f92">
+	<description>ProPlugin Filter</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<factory id="13" uuid="6b337e9c21aa11d7a08700039375d2ba">
+	<description>Output</description>
+	<manufacturer>Apple</manufacturer>
+	<version>1</version>
+</factory>
+
+<scene>
+	<sceneSettings>
+		<width>1080</width>
+		<height>1350</height>
+		<duration>250</duration>
+		<frameRate>25</frameRate>
+		<NTSC>0</NTSC>
+		<pixelAspectRatio>1</pixelAspectRatio>
+		<fieldRenderingMode>0</fieldRenderingMode>
+		<presetPath/>
+	</sceneSettings>
+	<timeRange offset="0 1 1 0" duration="1536000 153600 1 0"/>
+	<layer name="Group" id="10000">
+		<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+		<parameter name="Properties" id="1">
+			<parameter name="Blending" id="200">
+				<parameter name="Blend Mode" id="203" value="0"/>
+			</parameter>
+		</parameter>
+		<scenenode name="title" id="10001" factoryID="8" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="-482"/>
+						<parameter name="Y" id="2" value="-520"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<paragraphStyle id="10002">
+				<parameter name="Alignment" id="401" value="0"/>
+			</paragraphStyle>
+			<style name="Style 0" id="10003" factoryID="9">
+				<parameter name="Font" id="83">
+					<font>Futura-Bold</font>
+				</parameter>
+				<parameter name="Spacing" id="81">
+					<parameter name="Tracking" id="79" value="-0.00444"/>
+				</parameter>
+				<parameter name="Size" id="3" value="250"/>
+				<parameter name="Face" id="14">
+					<parameter name="Color" id="16">
+						<parameter name="Red" id="1" value="1"/>
+						<parameter name="Green" id="2" value="1"/>
+						<parameter name="Blue" id="3" value="1"/>
+						<parameter name="Color Space" id="11" value="3"/>
+					</parameter>
+					<parameter name="Opacity" id="19" value="1"/>
+				</parameter>
+			</style>
+			<styleRun style="10003" offset="0" length="6"/>
+			<parameter name="Object" id="2">
+				<parameter name="Text" id="369">
+					<text>August</text>
+				</parameter>
+				<parameter name="Alignment" id="373">
+					<parameter name="Vertical Alignment" id="2" value="1"/>
+				</parameter>
+				<parameter name="Paragraphs" id="354">
+					<parameter name="Paragraph" id="10002">
+						<parameter name="Alignment" id="401" value="0"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="sail" id="10004" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1"><curve default='385' type='1' value='385'><numberOfKeypoints>2</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>0 120000 1 0</time><value>385</value></keypoint><keypoint flags='0' interpolation='1'><time>480000 120000 1 0</time><value>205</value></keypoint></curve></parameter>
+						<parameter name="Y" id="2" value="-100"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10005" flags="169">
+								<vertex_folder name="Vertex" id="10005">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10007" flags="169">
+								<vertex_folder name="Vertex" id="10007">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-51.095497"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10009" flags="169">
+								<vertex_folder name="Vertex" id="10009">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="51.095497"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10006" flags="169">
+								<vertex_folder name="Vertex" id="10006">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="95"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10008" flags="169">
+								<vertex_folder name="Vertex" id="10008">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-47.5"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10010" flags="169">
+								<vertex_folder name="Vertex" id="10010">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-47.5"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='1' type='1' value='1'><numberOfKeypoints>2</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='1' type='1' value='1'><numberOfKeypoints>2</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.851</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='1' type='1' value='1'><numberOfKeypoints>2</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.7608</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="hull" id="10011" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1"><curve default='385' type='1' value='385'><numberOfKeypoints>2</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>0 120000 1 0</time><value>385</value></keypoint><keypoint flags='0' interpolation='1'><time>480000 120000 1 0</time><value>205</value></keypoint></curve></parameter>
+						<parameter name="Y" id="2" value="-166"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10012" flags="169">
+								<vertex_folder name="Vertex" id="10012">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-65"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10014" flags="169">
+								<vertex_folder name="Vertex" id="10014">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-50"/>
+									<parameter name="Input Tangent" id="4" value="-8.284271"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10016" flags="169">
+								<vertex_folder name="Vertex" id="10016">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="50"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="8.284271"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10018" flags="169">
+								<vertex_folder name="Vertex" id="10018">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="65"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10020" flags="169">
+								<vertex_folder name="Vertex" id="10020">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="65"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10022" flags="169">
+								<vertex_folder name="Vertex" id="10022">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="50"/>
+									<parameter name="Input Tangent" id="4" value="8.284271"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10024" flags="169">
+								<vertex_folder name="Vertex" id="10024">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-50"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="-8.284271"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10013" flags="169">
+								<vertex_folder name="Vertex" id="10013">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="8.284271"/>
+									<parameter name="Output Tangent" id="5" value="-8.284271"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10015" flags="169">
+								<vertex_folder name="Vertex" id="10015">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-15"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10017" flags="169">
+								<vertex_folder name="Vertex" id="10017">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-15"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10019" flags="169">
+								<vertex_folder name="Vertex" id="10019">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-8.284271"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10021" flags="169">
+								<vertex_folder name="Vertex" id="10021">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="8.284271"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10023" flags="169">
+								<vertex_folder name="Vertex" id="10023">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="15"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10025" flags="169">
+								<vertex_folder name="Vertex" id="10025">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="15"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.0549' type='1' value='0.0549'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.0549</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0706</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.2275' type='1' value='0.2275'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.2275</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0078</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.5098' type='1' value='0.5098'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5098</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0314</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="roof" id="10026" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="-394"/>
+						<parameter name="Y" id="2" value="258"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10027" flags="169">
+								<vertex_folder name="Vertex" id="10027">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10029" flags="169">
+								<vertex_folder name="Vertex" id="10029">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-48.497421"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10031" flags="169">
+								<vertex_folder name="Vertex" id="10031">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="48.497421"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10028" flags="169">
+								<vertex_folder name="Vertex" id="10028">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="47"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10030" flags="169">
+								<vertex_folder name="Vertex" id="10030">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-23.5"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10032" flags="169">
+								<vertex_folder name="Vertex" id="10032">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-23.5"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.0549' type='1' value='0.0549'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.0549</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0706</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.2275' type='1' value='0.2275'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.2275</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0078</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.5098' type='1' value='0.5098'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5098</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0314</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="lamp" id="10033" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="-394"/>
+						<parameter name="Y" id="2" value="204"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10034" flags="169">
+								<vertex_folder name="Vertex" id="10034">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10036" flags="169">
+								<vertex_folder name="Vertex" id="10036">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10038" flags="169">
+								<vertex_folder name="Vertex" id="10038">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10040" flags="169">
+								<vertex_folder name="Vertex" id="10040">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10035" flags="169">
+								<vertex_folder name="Vertex" id="10035">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-31"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10037" flags="169">
+								<vertex_folder name="Vertex" id="10037">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-31"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10039" flags="169">
+								<vertex_folder name="Vertex" id="10039">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="31"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10041" flags="169">
+								<vertex_folder name="Vertex" id="10041">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="31"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.0549' type='1' value='0.0549'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.0549</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>312000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>326400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.2275' type='1' value='0.2275'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.2275</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>312000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>326400 120000 1 0</time><value>0.8235</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.5098' type='1' value='0.5098'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5098</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>312000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>326400 120000 1 0</time><value>0.2471</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="tower" id="10042" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="-394"/>
+						<parameter name="Y" id="2" value="15"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10043" flags="169">
+								<vertex_folder name="Vertex" id="10043">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-42"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10045" flags="169">
+								<vertex_folder name="Vertex" id="10045">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="42"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10047" flags="169">
+								<vertex_folder name="Vertex" id="10047">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="42"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10049" flags="169">
+								<vertex_folder name="Vertex" id="10049">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-42"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10044" flags="169">
+								<vertex_folder name="Vertex" id="10044">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-160"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10046" flags="169">
+								<vertex_folder name="Vertex" id="10046">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-160"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10048" flags="169">
+								<vertex_folder name="Vertex" id="10048">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="160"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10050" flags="169">
+								<vertex_folder name="Vertex" id="10050">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="160"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.0549' type='1' value='0.0549'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.0549</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0706</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.2275' type='1' value='0.2275'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.2275</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0078</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.5098' type='1' value='0.5098'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5098</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0314</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="quay" id="10051" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="-390"/>
+						<parameter name="Y" id="2" value="-163"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10052" flags="169">
+								<vertex_folder name="Vertex" id="10052">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-150"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10054" flags="169">
+								<vertex_folder name="Vertex" id="10054">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="150"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10056" flags="169">
+								<vertex_folder name="Vertex" id="10056">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="150"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10058" flags="169">
+								<vertex_folder name="Vertex" id="10058">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-150"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10053" flags="169">
+								<vertex_folder name="Vertex" id="10053">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10055" flags="169">
+								<vertex_folder name="Vertex" id="10055">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10057" flags="169">
+								<vertex_folder name="Vertex" id="10057">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10059" flags="169">
+								<vertex_folder name="Vertex" id="10059">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="32"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.0549' type='1' value='0.0549'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.0549</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1647</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0706</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.2275' type='1' value='0.2275'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.2275</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0275</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0078</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.5098' type='1' value='0.5098'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5098</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.0863</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0314</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="glow3" id="10060" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="110"/>
+						<parameter name="Y" id="2" value="-300"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10061" flags="169">
+								<vertex_folder name="Vertex" id="10061">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-110"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10063" flags="169">
+								<vertex_folder name="Vertex" id="10063">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-101"/>
+									<parameter name="Input Tangent" id="4" value="-4.970566"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10065" flags="169">
+								<vertex_folder name="Vertex" id="10065">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="101"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970566"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10067" flags="169">
+								<vertex_folder name="Vertex" id="10067">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="110"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10069" flags="169">
+								<vertex_folder name="Vertex" id="10069">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="110"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10071" flags="169">
+								<vertex_folder name="Vertex" id="10071">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="101"/>
+									<parameter name="Input Tangent" id="4" value="4.970566"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10073" flags="169">
+								<vertex_folder name="Vertex" id="10073">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-101"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="-4.970566"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10062" flags="169">
+								<vertex_folder name="Vertex" id="10062">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="4.970563"/>
+									<parameter name="Output Tangent" id="5" value="-4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10064" flags="169">
+								<vertex_folder name="Vertex" id="10064">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10066" flags="169">
+								<vertex_folder name="Vertex" id="10066">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10068" flags="169">
+								<vertex_folder name="Vertex" id="10068">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-4.970563"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10070" flags="169">
+								<vertex_folder name="Vertex" id="10070">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10072" flags="169">
+								<vertex_folder name="Vertex" id="10072">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10074" flags="169">
+								<vertex_folder name="Vertex" id="10074">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='1' type='1' value='1'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.8863' type='1' value='0.8863'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.8863</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.702</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.4157</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.4784' type='1' value='0.4784'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.4784</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1725</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.2392</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="glow2" id="10075" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="110"/>
+						<parameter name="Y" id="2" value="-260"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10076" flags="169">
+								<vertex_folder name="Vertex" id="10076">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-180"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10078" flags="169">
+								<vertex_folder name="Vertex" id="10078">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-171"/>
+									<parameter name="Input Tangent" id="4" value="-4.970566"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10080" flags="169">
+								<vertex_folder name="Vertex" id="10080">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="171"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970551"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10082" flags="169">
+								<vertex_folder name="Vertex" id="10082">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="180"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10084" flags="169">
+								<vertex_folder name="Vertex" id="10084">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="180"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10086" flags="169">
+								<vertex_folder name="Vertex" id="10086">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="171"/>
+									<parameter name="Input Tangent" id="4" value="4.970551"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10088" flags="169">
+								<vertex_folder name="Vertex" id="10088">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-171"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="-4.970566"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10077" flags="169">
+								<vertex_folder name="Vertex" id="10077">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="4.970563"/>
+									<parameter name="Output Tangent" id="5" value="-4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10079" flags="169">
+								<vertex_folder name="Vertex" id="10079">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10081" flags="169">
+								<vertex_folder name="Vertex" id="10081">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10083" flags="169">
+								<vertex_folder name="Vertex" id="10083">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-4.970563"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10085" flags="169">
+								<vertex_folder name="Vertex" id="10085">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10087" flags="169">
+								<vertex_folder name="Vertex" id="10087">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10089" flags="169">
+								<vertex_folder name="Vertex" id="10089">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='1' type='1' value='1'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.8863' type='1' value='0.8863'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.8863</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.702</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.4157</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.4784' type='1' value='0.4784'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.4784</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1725</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.2392</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="glow1" id="10090" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="110"/>
+						<parameter name="Y" id="2" value="-220"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10091" flags="169">
+								<vertex_folder name="Vertex" id="10091">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10093" flags="169">
+								<vertex_folder name="Vertex" id="10093">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-241"/>
+									<parameter name="Input Tangent" id="4" value="-4.970566"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10095" flags="169">
+								<vertex_folder name="Vertex" id="10095">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="241"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970551"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10097" flags="169">
+								<vertex_folder name="Vertex" id="10097">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10099" flags="169">
+								<vertex_folder name="Vertex" id="10099">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10101" flags="169">
+								<vertex_folder name="Vertex" id="10101">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="241"/>
+									<parameter name="Input Tangent" id="4" value="4.970551"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10103" flags="169">
+								<vertex_folder name="Vertex" id="10103">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-241"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="-4.970566"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10092" flags="169">
+								<vertex_folder name="Vertex" id="10092">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="4.970563"/>
+									<parameter name="Output Tangent" id="5" value="-4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10094" flags="169">
+								<vertex_folder name="Vertex" id="10094">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10096" flags="169">
+								<vertex_folder name="Vertex" id="10096">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10098" flags="169">
+								<vertex_folder name="Vertex" id="10098">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-4.970563"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="4" id="10100" flags="169">
+								<vertex_folder name="Vertex" id="10100">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="4.970563"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="5" id="10102" flags="169">
+								<vertex_folder name="Vertex" id="10102">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="6" id="10104" flags="169">
+								<vertex_folder name="Vertex" id="10104">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="9"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='1' type='1' value='1'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.8863' type='1' value='0.8863'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.8863</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.702</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.4157</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.4784' type='1' value='0.4784'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.4784</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1725</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.2392</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="sea" id="10105" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="0"/>
+						<parameter name="Y" id="2" value="-425"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10106" flags="169">
+								<vertex_folder name="Vertex" id="10106">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10108" flags="169">
+								<vertex_folder name="Vertex" id="10108">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10110" flags="169">
+								<vertex_folder name="Vertex" id="10110">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10112" flags="169">
+								<vertex_folder name="Vertex" id="10112">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10107" flags="169">
+								<vertex_folder name="Vertex" id="10107">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10109" flags="169">
+								<vertex_folder name="Vertex" id="10109">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10111" flags="169">
+								<vertex_folder name="Vertex" id="10111">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10113" flags="169">
+								<vertex_folder name="Vertex" id="10113">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="250"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.1059' type='1' value='0.1059'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.1059</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.7608</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.6588</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.3725' type='1' value='0.3725'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.3725</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.2706</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.1216</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.7569' type='1' value='0.7569'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.7569</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.4196</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.3451</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="sun" id="10114" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="110"/>
+						<parameter name="Y" id="2"><curve default='165' type='1' value='165'><numberOfKeypoints>15</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>165</value></keypoint><keypoint flags='0' interpolation='1'><time>86400 120000 1 0</time><value>156.8367</value></keypoint><keypoint flags='0' interpolation='1'><time>110400 120000 1 0</time><value>133.9796</value></keypoint><keypoint flags='0' interpolation='1'><time>134400 120000 1 0</time><value>98.8776</value></keypoint><keypoint flags='0' interpolation='1'><time>158400 120000 1 0</time><value>53.9796</value></keypoint><keypoint flags='0' interpolation='1'><time>182400 120000 1 0</time><value>1.7347</value></keypoint><keypoint flags='0' interpolation='1'><time>206400 120000 1 0</time><value>-55.4082</value></keypoint><keypoint flags='0' interpolation='1'><time>230400 120000 1 0</time><value>-115</value></keypoint><keypoint flags='0' interpolation='1'><time>254400 120000 1 0</time><value>-174.5918</value></keypoint><keypoint flags='0' interpolation='1'><time>273600 120000 1 0</time><value>-231.7347</value></keypoint><keypoint flags='0' interpolation='1'><time>302400 120000 1 0</time><value>-283.9796</value></keypoint><keypoint flags='0' interpolation='1'><time>326400 120000 1 0</time><value>-328.8776</value></keypoint><keypoint flags='0' interpolation='1'><time>350400 120000 1 0</time><value>-363.9796</value></keypoint><keypoint flags='0' interpolation='1'><time>374400 120000 1 0</time><value>-386.8367</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>-395</value></keypoint></curve></parameter>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10115" flags="169">
+								<vertex_folder name="Vertex" id="10115">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="320"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10117" flags="169">
+								<vertex_folder name="Vertex" id="10117">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="176.73111"/>
+									<parameter name="Output Tangent" id="5" value="-176.731125"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10119" flags="169">
+								<vertex_folder name="Vertex" id="10119">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-320"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10121" flags="169">
+								<vertex_folder name="Vertex" id="10121">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-176.731125"/>
+									<parameter name="Output Tangent" id="5" value="176.73111"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10116" flags="169">
+								<vertex_folder name="Vertex" id="10116">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="-176.731125"/>
+									<parameter name="Output Tangent" id="5" value="176.73111"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10118" flags="169">
+								<vertex_folder name="Vertex" id="10118">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="320"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10120" flags="169">
+								<vertex_folder name="Vertex" id="10120">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="0"/>
+									<parameter name="Input Tangent" id="4" value="176.73111"/>
+									<parameter name="Output Tangent" id="5" value="-176.731125"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10122" flags="169">
+								<vertex_folder name="Vertex" id="10122">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-320"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='1' type='1' value='1'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>1</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>1</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.8863' type='1' value='0.8863'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.8863</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.702</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.4157</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.4784' type='1' value='0.4784'><numberOfKeypoints>3</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.4784</value></keypoint><keypoint flags='0' interpolation='1'><time>240000 120000 1 0</time><value>0.1725</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.2392</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="sky" id="10123" factoryID="1" version="5">
+			<aspectRatio>1</aspectRatio>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="0"/>
+						<parameter name="Y" id="2" value="0"/>
+					</parameter>
+				</parameter>
+			</parameter>
+			<parameter name="Object" id="2">
+				<parameter name="Shape" id="353">
+					<parameter name="Animation" id="117" value="0">
+						<curve_X>
+							<vertex index="0" id="10124" flags="169">
+								<vertex_folder name="Vertex" id="10124">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10126" flags="169">
+								<vertex_folder name="Vertex" id="10126">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10128" flags="169">
+								<vertex_folder name="Vertex" id="10128">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10130" flags="169">
+								<vertex_folder name="Vertex" id="10130">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-540"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_X>
+						<curve_Y>
+							<vertex index="0" id="10125" flags="169">
+								<vertex_folder name="Vertex" id="10125">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-675"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="1" id="10127" flags="169">
+								<vertex_folder name="Vertex" id="10127">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="-675"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="2" id="10129" flags="169">
+								<vertex_folder name="Vertex" id="10129">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="675"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+							<vertex index="3" id="10131" flags="169">
+								<vertex_folder name="Vertex" id="10131">
+									<parameter name="Enabled" id="1" value="1"/>
+									<parameter name="Value" id="2" value="675"/>
+									<parameter name="Input Tangent" id="4" value="0"/>
+									<parameter name="Output Tangent" id="5" value="0"/>
+								</vertex_folder>
+							</vertex>
+						</curve_Y>
+						<closed>1</closed>
+					</parameter>
+					<parameter name="Closed" id="116" value="1"/>
+					<parameter name="Fill" id="113" flags="8589938704">
+						<parameter name="Fill Color" id="111">
+							<parameter name="Red" id="1"><curve default='0.5569' type='1' value='0.5569'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.5569</value></keypoint><keypoint flags='0' interpolation='1'><time>163200 120000 1 0</time><value>0.9686</value></keypoint><keypoint flags='0' interpolation='1'><time>264000 120000 1 0</time><value>0.9608</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.1647</value></keypoint></curve></parameter>
+							<parameter name="Green" id="2"><curve default='0.8196' type='1' value='0.8196'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.8196</value></keypoint><keypoint flags='0' interpolation='1'><time>163200 120000 1 0</time><value>0.749</value></keypoint><keypoint flags='0' interpolation='1'><time>264000 120000 1 0</time><value>0.3137</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0275</value></keypoint></curve></parameter>
+							<parameter name="Blue" id="3"><curve default='0.9412' type='1' value='0.9412'><numberOfKeypoints>4</numberOfKeypoints><keypoint flags='0' interpolation='1'><time>62400 120000 1 0</time><value>0.9412</value></keypoint><keypoint flags='0' interpolation='1'><time>163200 120000 1 0</time><value>0.8314</value></keypoint><keypoint flags='0' interpolation='1'><time>264000 120000 1 0</time><value>0.5608</value></keypoint><keypoint flags='0' interpolation='1'><time>398400 120000 1 0</time><value>0.0863</value></keypoint></curve></parameter>
+							<parameter name="Color Space" id="11" value="3"/>
+						</parameter>
+						<parameter name="Fill Opacity" id="141" value="1"/>
+					</parameter>
+				</parameter>
+			</parameter>
+		</scenenode>
+		<scenenode name="Image Layer" id="10133" factoryID="10" version="5">
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+			<parameter name="Properties" id="1">
+				<parameter name="Transform" id="100">
+					<parameter name="Position" id="101">
+						<parameter name="X" id="1" value="0"/>
+						<parameter name="Y" id="2" value="0"/>
+					</parameter>
+				</parameter>
+				<parameter name="Media" id="324">
+					<parameter name="Source Media" id="300" value="10132"/>
+				</parameter>
+			</parameter>
+		</scenenode>
+	</layer>
+	<footage>
+		<clip id="10132">
+			<relativeURL>Media/Layer-10132.png</relativeURL>
+			<parameter name="Object" id="2">
+				<parameter name="Alpha Type" id="100">
+					<parameter name="Alpha Type" id="101" value="1"/>
+				</parameter>
+			</parameter>
+			<timing in="0 1 1 0" out="1529856 153600 1 0" offset="0 1 1 0"/>
+		</clip>
+	</footage>
+</scene>
+</ozml>

@@ -62,7 +62,8 @@ public enum Identify {
     public static func client(pid: pid_t, token: Data, name: String = "") -> Client {
         let own = signature(of: [kSecGuestAttributePid as String: getpid()])
         let peer = signature(of: [kSecGuestAttributeAudit as String: token])
-        let ours = own?.team != nil && peer?.team == own?.team && peer?.identifier == Product.toolIdentifier
+        let ours = own?.team != nil ? peer?.team == own?.team && peer?.identifier == Product.toolIdentifier
+            : OwnCopy.toolHash != nil && runningHash([kSecGuestAttributeAudit as String: token]) == OwnCopy.toolHash
 
         var chain: [(pid: pid_t, path: String)] = []
         var current = pid
@@ -129,6 +130,15 @@ public enum Identify {
         // "Developer ID Application: Name (TEAM)" becomes "Name".
         let holder = summary.split(separator: ":", maxSplits: 1).last.map(String.init) ?? summary
         return (identifier, team, clean(holder.replacingOccurrences(of: " (\(team))", with: ""), limit: 60))
+    }
+
+    /// What exactly is running, whoever signed it. Nil when it was changed since.
+    private static func runningHash(_ attributes: [String: Any]) -> String? {
+        var code: SecCode?, file: SecStaticCode?, raw: CFDictionary?
+        guard SecCodeCopyGuestWithAttributes(nil, attributes as CFDictionary, [], &code) == errSecSuccess, let code,
+              SecCodeCheckValidity(code, [], nil) == errSecSuccess, SecCodeCopyStaticCode(code, [], &file) == errSecSuccess, let file,
+              SecCodeCopySigningInformation(file, [], &raw) == errSecSuccess else { return nil }
+        return ((raw as? JSON)?[kSecCodeInfoUnique as String] as? Data)?.map { String(format: "%02x", $0) }.joined()
     }
 
     private static func satisfies(_ code: SecCode, _ rule: String) -> Bool {

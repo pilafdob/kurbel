@@ -42,7 +42,7 @@ struct UpdateSection: View {
     private var detail: String? {
         if case .failed(let reason) = updater.state { return reason }
         guard updater.state == .available, let release = updater.release else { return nil }
-        return release.app == nil ? "Your Mac builds it from the source on GitHub. That needs Xcode and takes a few minutes." : nil
+        return updater.buildsFromSource ? "Your Mac builds it from the source on GitHub. That needs Xcode and takes a few minutes." : "Because \(Product.name) has no paid Apple certificate, macOS treats each version as a new app. It asks for permissions again, and you choose the apps for screen control again."
     }
 
     private func notes(_ release: Release) -> AttributedString {

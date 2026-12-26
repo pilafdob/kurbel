@@ -20,6 +20,6 @@ Please don't open a public issue. On GitHub, open this repository's **Security**
 - Agents can read any media file or Motion document your account can open. Your AI app decides which tools they may use.
 - Asking you before a change to an existing library, an open Blender scene or an open Logic project is an instruction to the agent. Kurbel doesn't enforce it.
 - Any program running under your account can start Kurbel, as with every local tool of this kind.
-- An update is built from the source of a GitHub release, after a click. It trusts this repository, like the first installation did. A ready-made app, if a release ever has one, must be signed by the team that signed the installed copy.
+- An update comes from this repository's GitHub releases, after a click, and trusts the repository like the first installation did. The DMG must match the checksum GitHub lists. It isn't signed with an Apple certificate, so nothing else proves who made it.
 - The log contains file paths and names.
 - An agent can be misled by text inside a file it reads.

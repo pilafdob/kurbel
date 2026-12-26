@@ -6,13 +6,13 @@ import Testing
 private let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../..")
 
 private func answer(tag: String = "v9.1.0", asset: String? = nil, _ more: JSON = [:]) -> Data {
-    let assets: [JSON] = asset.map { [["name": "Kurbel.zip", "browser_download_url": $0]] } ?? []
+    let assets: [JSON] = asset.map { [["name": "Kurbel.dmg", "browser_download_url": $0]] } ?? []
     return try! JSONSerialization.data(withJSONObject: ["tag_name": tag, "body": "News", "assets": assets].merging(more) { $1 })
 }
 
 @MainActor private func updater(_ version: String = "1.0.0", _ defaults: UserDefaults = scratch(), latest: @escaping () async throws -> Release,
                                 fetch: @escaping (URL, URL) async throws -> Void = { _, _ in throw BridgeError("no download expected") }) -> Updater {
-    Updater(version: version, app: URL(fileURLWithPath: "/nowhere/Kurbel.app"), source: ReleaseSource(latest: latest, fetch: fetch), defaults: defaults)
+    Updater(version: version, app: URL(fileURLWithPath: "/nowhere/Kurbel.app"), source: ReleaseSource(latest: latest, fetch: fetch), defaults: defaults, buildsFromSource: true)
 }
 private func scratch() -> UserDefaults { UserDefaults(suiteName: "kurbel-test-\(UUID().uuidString)")! }
 
@@ -21,9 +21,9 @@ private func scratch() -> UserDefaults { UserDefaults(suiteName: "kurbel-test-\(
         let plain = try #require(Release(answer()))
         #expect(plain.version == "9.1.0" && plain.app == nil && plain.notes == "News")
         #expect(plain.source.absoluteString == "https://github.com/pilafdob/kurbel/archive/refs/tags/v9.1.0.tar.gz")
-        #expect(Release(answer(asset: "https://github.com/pilafdob/kurbel/releases/download/v9.1.0/Kurbel.zip"))?.app != nil)
-        for elsewhere in ["https://example.com/Kurbel.zip", "http://github.com/pilafdob/kurbel/releases/download/v9.1.0/Kurbel.zip",
-                          "https://github.com/other/kurbel/releases/download/v9.1.0/Kurbel.zip", "https://github.com/pilafdob/kurbel/releases/download/v1.0.0/Kurbel.zip"] {
+        #expect(Release(answer(asset: "https://github.com/pilafdob/kurbel/releases/download/v9.1.0/Kurbel.dmg"))?.app != nil)
+        for elsewhere in ["https://example.com/Kurbel.dmg", "http://github.com/pilafdob/kurbel/releases/download/v9.1.0/Kurbel.dmg",
+                          "https://github.com/other/kurbel/releases/download/v9.1.0/Kurbel.dmg", "https://github.com/pilafdob/kurbel/releases/download/v1.0.0/Kurbel.dmg"] {
             #expect(Release(answer(asset: elsewhere))?.app == nil)
         }
         for tag in ["9.1.0", "v9", "v9.1.0-beta", "v9.1.0/../../x", "latest"] { #expect(Release(answer(tag: tag)) == nil) }
@@ -84,9 +84,41 @@ private func scratch() -> UserDefaults { UserDefaults(suiteName: "kurbel-test-\(
     }
 
     @Test func refusesAnAppSignedBySomeoneElse() {
-        // Both are signed by Apple, but neither is Kurbel.
-        let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
-        #expect(throws: BridgeError.self) { try Updater.verify(calculator, like: calculator, version: "1.0") }
+        #expect(throws: BridgeError.self) { try Updater.verify(URL(fileURLWithPath: "/System/Applications/Calculator.app"), version: "1.0") }
+    }
+
+    /// A tiny app with our identifier, in a disk image, like a release.
+    @Test func takesTheAppOnlyFromTheRightDiskImage() async throws {
+        let temp = try TemporaryDirectory(), app = temp.url.appendingPathComponent("in/Kurbel.app"), image = temp.url.appendingPathComponent("Kurbel.dmg")
+        try FileManager.default.createDirectory(at: app.appendingPathComponent("Contents/MacOS"), withIntermediateDirectories: true)
+        let info: NSDictionary = ["CFBundleIdentifier": Product.bundleID, "CFBundleExecutable": "Kurbel", "CFBundleShortVersionString": "9.1.0", "CFBundlePackageType": "APPL"]
+        try info.write(to: app.appendingPathComponent("Contents/Info.plist"))
+        try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: app.appendingPathComponent("Contents/MacOS/Kurbel").path)
+        #expect(try Command.run("/usr/bin/codesign", ["-f", "-s", "-", app.path]).status == 0)
+        #expect(try Command.run("/usr/bin/hdiutil", ["create", "-srcfolder", temp.url.appendingPathComponent("in").path, "-volname", "Kurbel", image.path]).status == 0)
+        let sum = String(try Command.run("/usr/bin/shasum", ["-a", "256", image.path]).stdout.prefix(64))
+        func open(_ sum: String, _ version: String) async throws -> URL {
+            let folder = temp.url.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            return try await Updater.open(image, checksum: sum, in: folder, version: version)
+        }
+        #expect(try await open(sum, "9.1.0").lastPathComponent == "Kurbel.app")
+        await #expect(throws: BridgeError.self) { try await open(sum, "9.2.0") }
+        await #expect(throws: BridgeError.self) { try await open(String(repeating: "0", count: 64), "9.1.0") }
+        try "changed".write(to: app.appendingPathComponent("Contents/extra"), atomically: true, encoding: .utf8)
+        #expect(throws: BridgeError.self) { try Updater.verify(app, version: "9.1.0") }
+    }
+
+    @Test func aCopyFromTheDiskImageNeedsAChecksumAndAPlace() async {
+        let asset = "https://github.com/pilafdob/kurbel/releases/download/v9.1.0/Kurbel.dmg"
+        var fetched = 0
+        for (path, expected) in [("/Volumes/Kurbel/Kurbel.app", "Move Kurbel to the Applications folder first, and open it there."), ("/nowhere/Kurbel.app", "This version has no download. Look at its page on GitHub.")] {
+            let copy = Updater(version: "1.0.0", app: URL(fileURLWithPath: path), source: ReleaseSource(latest: { Release(answer(asset: asset))! }, fetch: { _, _ in fetched += 1 }), defaults: scratch(), buildsFromSource: false)
+            await copy.check(); await copy.install()
+            #expect(copy.state == .failed(expected))
+        }
+        #expect(fetched == 0)
+        #expect(!OwnCopy.isInstalled("/private/var/folders/x/AppTranslocation/y/d/Kurbel.app") && OwnCopy.isInstalled("/Applications/Kurbel.app"))
     }
 
     // MARK: Skill

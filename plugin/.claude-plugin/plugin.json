@@ -1,6 +1,6 @@
 {
   "name": "kurbel",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Edits Final Cut Pro timelines, animates Motion titles, renders, and works in Pixelmator Pro, Logic Pro, Blender and more. Needs the Kurbel app. Independent project, not made by Anthropic or Apple.",
   "author": { "name": "pilafdob", "url": "https://github.com/pilafdob" },
   "homepage": "https://pilafdob.github.io/kurbel/",

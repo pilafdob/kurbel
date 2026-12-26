@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.3.0, in development" src="https://img.shields.io/badge/version-0.3.0%20in%20development-f5508f">
+  <img alt="Version 0.3.1, in development" src="https://img.shields.io/badge/version-0.3.1%20in%20development-f5508f">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="macOS 15 or later" src="https://img.shields.io/badge/macOS-15%2B-lightgrey">
   <img alt="Set up for Claude Code" src="https://img.shields.io/badge/set%20up%20for-Claude%20Code-555">
@@ -40,12 +40,20 @@ You need:
 
 - macOS 15 or later. Only macOS 27.4 has been tried.
 - The apps you want to use. [What works today](#what-works-today) names the versions.
-- Xcode with Swift 6, and an Apple Development certificate. Add your Apple Account in Xcode's settings and create one there.
 - [Claude Code](https://code.claude.com/docs/en/overview). Other apps that speak MCP are untested.
 
-There is no download yet, so you build it yourself.
+### Download
 
-### Let Claude Code install it
+1. Download [Kurbel.dmg](https://github.com/pilafdob/kurbel/releases/latest/download/Kurbel.dmg), for Macs with Apple silicon. Open it and drag Kurbel to Applications.
+2. Open Kurbel. macOS blocks it the first time, because it has no paid Apple certificate and Apple hasn't checked it.
+3. If you trust it, go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. No other security setting has to change.
+4. Kurbel appears in the menu bar. Open its Settings, choose Connect and click **Install in Claude Code**. That installs a skill, which teaches Claude how to work with Kurbel, together with the tools.
+
+Start a new Claude Code session and ask: "Which of my creative apps can you work with?"
+
+You can also build it yourself. Then macOS doesn't block it, and it keeps its permissions after an update. That needs Xcode with Swift 6 and an Apple Development certificate: add your Apple Account in Xcode's settings and create one there.
+
+### Let Claude Code build it
 
 ```text
 Install Kurbel on this Mac for me: https://github.com/pilafdob/kurbel
@@ -60,7 +68,7 @@ Install Kurbel on this Mac for me: https://github.com/pilafdob/kurbel
 Don't use sudo and don't change any security setting. If a step fails, show me the error first.
 ```
 
-### Or do it yourself
+### Or build it yourself
 
 ```sh
 git clone https://github.com/pilafdob/kurbel.git
@@ -70,15 +78,18 @@ scripts/app.sh
 
 `scripts/app.sh` builds and signs the app, puts it in `~/Applications` and opens it. If Kurbel is already there, the old copy is kept in `~/Library/Application Support/Kurbel/Backups`.
 
-Then open Kurbel's Settings from the menu bar, choose Connect and click **Install in Claude Code**. That installs a skill, which teaches Claude how to work with Kurbel, together with the tools.
-
-Start a new Claude Code session and ask: "Which of my creative apps can you work with?"
+Then connect it as in step 4 above.
 
 ### Updates
 
-Kurbel looks for a new version once a day and shows it in Settings > General, with its notes. When you click **Install and Restart**, your Mac downloads the source of that release from GitHub, builds it with your certificate and swaps the app. The old copy is kept. If the skill in Claude Code is older than the app, Kurbel tells you, and one click updates it.
+Kurbel looks for a new version once a day and shows it in Settings > General, with its notes. When you click **Install and Restart**, it replaces itself with the new version.
 
-### Without a certificate
+- **From the DMG:** it downloads the new DMG and compares it with the checksum GitHub lists. To macOS every version is then a new app, so it asks for permissions again, and you choose the apps for screen control again.
+- **Built yourself:** your Mac builds the source of the release with your certificate. The permissions stay, and the old copy is kept.
+
+If the skill in Claude Code is older than the app, Kurbel tells you, and one click updates it.
+
+### Without the app
 
 You can leave the app out. Then you get the tools for Final Cut Pro, Motion, Compressor and Blender, and no menu.
 

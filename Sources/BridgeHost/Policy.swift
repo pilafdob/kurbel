@@ -59,11 +59,13 @@ public final class MemoryStore: PolicyStore {
 /// Keeps the policy in the login keychain rather than a settings file, which any program could edit, including the agents
 /// it is about. macOS lets only programs signed by this team read an item this app made. An item made by someone else
 /// would need the user's permission to read, and this never asks for that, so it is ignored.
+/// A copy from the DMG is a stranger to macOS after each update and may not even replace its old item. So each version
+/// gets an item of its own and starts with the defaults.
 public final class KeychainStore: PolicyStore {
     private let query: [String: Any]
 
-    public init(service: String) {
-        query = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: "policy"]
+    public init(service: String, account: String = OwnCopy.isFromDownload ? "policy \(OwnCopy.hash ?? "")" : "policy") {
+        query = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
         SecKeychainSetUserInteractionAllowed(false)
     }
 

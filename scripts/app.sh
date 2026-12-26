@@ -24,7 +24,7 @@ rm -rf .build-app/AppIcon.iconset
 iconutil -c icns -o "$app/Contents/Resources/AppIcon.icns" .build-app/AppIcon.iconset
 mkdir "$app/Contents/Resources/Skill"; cp -R plugin .claude-plugin "$app/Contents/Resources/Skill/"; find "$app/Contents/Resources/Skill" -name .DS_Store -delete
 cp .build-app/release/creator-bridge "$app/Contents/Helpers/$command"
-identity=$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')
+identity=${KURBEL_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')}
 [[ -n $identity ]] || { echo "No Apple Development certificate found."; exit 1 }
 codesign --force --options runtime --timestamp=none --identifier "$id.tool" --sign "$identity" "$app/Contents/Helpers/$command"
 codesign --force --options runtime --timestamp=none --entitlements App/App.entitlements --sign "$identity" "$app"

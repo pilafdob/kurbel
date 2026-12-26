@@ -11,7 +11,7 @@ public enum Product {
 
 /// A minimal MCP server for one connected agent: one JSON-RPC message per line, over any transport.
 public final class Server {
-    public static let version = "0.3.0"
+    public static let version = "0.3.1"
     private static let protocols = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
     private static let instructions = """
         Creates and edits work across Apple's Creator Studio apps (Final Cut Pro, Motion, Compressor, Pixelmator Pro, Logic Pro, Keynote, Pages, Numbers). \

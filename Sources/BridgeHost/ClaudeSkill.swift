@@ -34,6 +34,8 @@ import Security
 
     /// Installs the skill, or brings it up to date.
     public func install() async {
+        // Claude Code reads the skill from the app, so the app has to stay where it is.
+        guard OwnCopy.isInstalled(source.path) else { state = .failed("Move \(Product.name) to the Applications folder first, and open it there."); return }
         await change { [source, run] in
             let had = try Self.installed(run)
             _ = try run(["plugin", "marketplace", "add", source.path])

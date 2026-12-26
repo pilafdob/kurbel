@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        OwnCopy.remember()
         Compressor.holderExecutable = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/\(Product.command)")
         NSApp.mainMenu = makeMainMenu()
         _ = approval

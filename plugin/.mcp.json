@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "kurbel": { "command": "${HOME}/Applications/Kurbel.app/Contents/Helpers/kurbel", "args": [] }
+    "kurbel": { "command": "/bin/sh", "args": ["-c", "for a in \"$HOME/Applications\" /Applications; do t=\"$a/Kurbel.app/Contents/Helpers/kurbel\"; [ -x \"$t\" ] && exec \"$t\"; done; echo 'Kurbel.app is not in the Applications folder' >&2; exit 1"] }
   }
 }

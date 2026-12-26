@@ -1,18 +1,20 @@
 import BridgeCore
 import Combine
+import CryptoKit
 import Foundation
 import Security
 
 /// A version published on GitHub.
 public struct Release: Equatable {
     public static let repository = "pilafdob/kurbel"
-    static let download = "\(Product.name).zip"
+    static let download = "\(Product.name).dmg"
 
     public let version: String
     /// What the maker wrote about it.
     public let notes: String
-    /// A ready-made app, when the release has one. Otherwise the app is built from the source of that version.
+    /// The disk image with the ready-made app, and its SHA-256 as GitHub states it.
     public let app: URL?
+    let checksum: String?
     public var source: URL { URL(string: "https://github.com/\(Self.repository)/archive/refs/tags/v\(version).tar.gz")! }
 
     /// Reads GitHub's answer. Nil for drafts, previews, and names that aren't a version.
@@ -22,6 +24,7 @@ public struct Release: Equatable {
         version = String(tag.dropFirst())
         notes = String((json["body"] as? String ?? "").prefix(6000))
         let file = (json["assets"] as? [JSON])?.first { $0["name"] as? String == Self.download }
+        checksum = (file?["digest"] as? String).flatMap { $0.wholeMatch(of: #/sha256:([0-9a-f]{64})/#).map { String($0.1) } }
         app = (file?["browser_download_url"] as? String).flatMap(URL.init(string:)).flatMap {
             $0.scheme == "https" && $0.host() == "github.com" && $0.path.hasPrefix("/\(Self.repository)/releases/download/\(tag)/") ? $0 : nil
         }
@@ -67,22 +70,24 @@ public struct ReleaseSource {
 
 /// Looks for a newer version and installs it when the user clicks. Nothing is downloaded before that.
 ///
-/// A ready-made app has to be signed by the team that signed this one, so a stolen GitHub account isn't enough to replace it.
-/// Building from source has no such protection: it trusts the repository, like the first installation did.
+/// A copy from the DMG is replaced by the new DMG's app. A copy the user built is built again from the new source, so it
+/// keeps their certificate, and with it the permissions macOS gave it. Both trust the repository, like the first installation did.
 @MainActor public final class Updater: ObservableObject {
     public enum State: Equatable { case idle, checking, current, available, installing(String), failed(String) }
     @Published public private(set) var state = State.idle
     @Published public private(set) var release: Release?
 
     private let version: String, app: URL, source: ReleaseSource, defaults: UserDefaults
+    /// False for a copy from the DMG.
+    public let buildsFromSource: Bool
     /// Set by the app. Installing restarts it, which would cut off agents in the middle of their work.
     public var isBusy: () -> Bool = { false }
 
     public nonisolated static let automatic = "checksForUpdates"
     private static let lastCheck = "lastUpdateCheck", target = "updatingTo"
 
-    public init(version: String = Server.version, app: URL = Bundle.main.bundleURL, source: ReleaseSource = .gitHub, defaults: UserDefaults = .standard) {
-        self.version = version; self.app = app; self.source = source; self.defaults = defaults
+    public init(version: String = Server.version, app: URL = Bundle.main.bundleURL, source: ReleaseSource = .gitHub, defaults: UserDefaults = .standard, buildsFromSource: Bool = !OwnCopy.isFromDownload) {
+        self.version = version; self.app = app; self.source = source; self.defaults = defaults; self.buildsFromSource = buildsFromSource
     }
 
     // MARK: Looking
@@ -110,18 +115,19 @@ public struct ReleaseSource {
         guard let release else { return }
         switch state { case .checking, .installing: return; default: break }
         guard !isBusy() else { state = .failed("Agents are working. Update when they have finished, because \(Product.name) restarts."); return }
+        guard buildsFromSource || OwnCopy.isInstalled(app.path) else { state = .failed("Move \(Product.name) to the Applications folder first, and open it there."); return }
         state = .installing("Downloading…")
         do {
             let folder = Self.folder.appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             defaults.set(release.version, forKey: Self.target)
-            if let ready = release.app {
-                let zip = folder.appendingPathComponent(Release.download)
-                try await source.fetch(ready, zip)
-                try await Self.run("/usr/bin/ditto", ["-x", "-k", zip.path, folder.path])
-                let new = folder.appendingPathComponent("\(Product.name).app")
-                try Self.verify(new, like: app, version: release.version)
-                _ = try FileManager.default.replaceItemAt(app, withItemAt: new)
+            if !buildsFromSource {
+                guard let ready = release.app, let checksum = release.checksum else { throw BridgeError("This version has no download. Look at its page on GitHub.") }
+                let image = folder.appendingPathComponent(Release.download)
+                try await source.fetch(ready, image)
+                let new = try await Self.open(image, checksum: checksum, in: folder, version: release.version)
+                do { _ = try FileManager.default.replaceItemAt(app, withItemAt: new) }
+                catch { throw BridgeError("macOS didn't let \(Product.name) replace itself. Download the new version from GitHub instead. (\(error.localizedDescription))") }
                 try await Self.restart(app)
             } else {
                 let archive = folder.appendingPathComponent("source.tar.gz")
@@ -185,21 +191,30 @@ public struct ReleaseSource {
         throw BridgeError("The new version couldn't be built or started, so you still have \(Server.version). \(last) Details are in \(log.path).")
     }
 
-    /// The signature covers every file, and must come from the team that signed the copy in use.
-    nonisolated static func verify(_ new: URL, like old: URL, version: String) throws {
-        func code(_ url: URL) -> SecStaticCode? { var code: SecStaticCode?; SecStaticCodeCreateWithPath(url as CFURL, [], &code); return code }
-        var raw: CFDictionary?
-        guard let current = code(old), SecCodeCopySigningInformation(current, SecCSFlags(rawValue: kSecCSSigningInformation), &raw) == errSecSuccess,
-              let team = (raw as? JSON)?[kSecCodeInfoTeamIdentifier as String] as? String else { throw BridgeError("This copy of \(Product.name) isn't signed, so it can't check a download.") }
-        var rule: SecRequirement?
+    /// Takes the app out of a disk image, if it is the file GitHub lists and holds the version it should.
+    nonisolated static func open(_ image: URL, checksum: String, in folder: URL, version: String) async throws -> URL {
+        let sum = SHA256.hash(data: try Data(contentsOf: image, options: .mappedIfSafe)).map { String(format: "%02x", $0) }.joined()
+        guard sum == checksum else { throw BridgeError("The download is damaged or isn't the published one, so nothing was changed.") }
+        let disk = folder.appendingPathComponent("disk"), new = folder.appendingPathComponent("\(Product.name).app")
+        try FileManager.default.createDirectory(at: disk, withIntermediateDirectories: true)
+        try await run("/usr/bin/hdiutil", ["attach", image.path, "-readonly", "-nobrowse", "-noautoopen", "-mountpoint", disk.path])
+        let copied: Result<Void, Error>
+        do { try await run("/usr/bin/ditto", [disk.appendingPathComponent("\(Product.name).app").path, new.path]); copied = .success(()) } catch { copied = .failure(error) }
+        try? await run("/usr/bin/hdiutil", ["detach", disk.path, "-force"])
+        try copied.get()
+        try verify(new, version: version)
+        return new
+    }
+
+    /// The signature shows that no file was changed. It doesn't say who made the app; the checksum from GitHub stands for that.
+    nonisolated static func verify(_ new: URL, version: String) throws {
+        var code: SecStaticCode?, rule: SecRequirement?
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate)
-        guard let candidate = code(new),
-              SecRequirementCreateWithString("anchor apple generic and identifier \"\(Product.bundleID)\" and certificate leaf[subject.OU] = \"\(team)\"" as CFString, [], &rule) == errSecSuccess,
-              SecStaticCodeCheckValidity(candidate, flags, rule) == errSecSuccess else {
-            throw BridgeError("The download isn't signed by the maker of this copy, so nothing was changed.")
-        }
-        guard NSDictionary(contentsOf: new.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String == version else {
-            throw BridgeError("The download isn't the version it claims to be, so nothing was changed.")
+        guard SecStaticCodeCreateWithPath(new as CFURL, [], &code) == errSecSuccess, let code,
+              SecRequirementCreateWithString("identifier \"\(Product.bundleID)\"" as CFString, [], &rule) == errSecSuccess,
+              SecStaticCodeCheckValidity(code, flags, rule) == errSecSuccess,
+              NSDictionary(contentsOf: new.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String == version else {
+            throw BridgeError("The download isn't an intact \(Product.name) \(version), so nothing was changed.")
         }
     }
 

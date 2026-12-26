@@ -1,9 +1,14 @@
 # Changelog
 
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change tools.
-The version number lives in `App/Info.plist`, `Sources/BridgeCore/Server.swift` and `plugin/.claude-plugin/plugin.json`; tests keep them equal; each release has a Git tag such as `v0.3.0`.
+The version number lives in `App/Info.plist`, `Sources/BridgeCore/Server.swift` and `plugin/.claude-plugin/plugin.json`; tests keep them equal; each release has a Git tag such as `v0.3.1`.
 
 ## Unreleased
+
+## 0.3.1 (26 December 2026)
+- A ready-made app: Kurbel.dmg, for Macs with Apple silicon. It has no paid Apple certificate, so the first time you allow it in System Settings > Privacy & Security
+- A copy from the DMG updates itself from the DMG of the next release. A copy you built is still built from the source
+- The skill finds Kurbel in either Applications folder
 
 ## 0.3.0 (26 December 2026)
 - Updates: Kurbel looks for a new release on GitHub once a day, shows what's new, and installs it when you click. You can turn the daily check off

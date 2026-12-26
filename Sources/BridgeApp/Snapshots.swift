@@ -20,6 +20,7 @@ enum Snapshots {
 
         let delegate = AppDelegate(store: MemoryStore()), model = delegate.model
         fill(model)
+        model.skill = MainActor.assumeIsolated { ClaudeSkill(showing: .installed("0.2.0")) }
         let request = model.requests[0]
         for (name, look) in looks {
             let settings = delegate.settings.make()

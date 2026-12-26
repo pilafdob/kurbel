@@ -1,0 +1,6 @@
+{
+  "name": "kurbel",
+  "owner": { "name": "pilafdob", "url": "https://github.com/pilafdob" },
+  "description": "Kurbel: AI agents in Final Cut Pro, Motion and other creative Mac apps. Independent project, not made by Anthropic or Apple.",
+  "plugins": [{ "name": "kurbel", "source": "./plugin", "description": "Edits Final Cut Pro timelines, animates Motion titles, renders, and works in other creative apps on your Mac. Needs the Kurbel app." }]
+}

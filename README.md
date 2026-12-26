@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.2.0, in development" src="https://img.shields.io/badge/version-0.2.0%20in%20development-f5508f">
+  <img alt="Version 0.3.0, in development" src="https://img.shields.io/badge/version-0.3.0%20in%20development-f5508f">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="macOS 15 or later" src="https://img.shields.io/badge/macOS-15%2B-lightgrey">
   <img alt="Set up for Claude Code" src="https://img.shields.io/badge/set%20up%20for-Claude%20Code-555">
@@ -54,7 +54,7 @@ Install Kurbel on this Mac for me: https://github.com/pilafdob/kurbel
 2. Run "security find-identity -v -p codesigning" and look for an "Apple Development" certificate. If there is none, help me make one in Xcode's settings, and wait until I'm done.
 3. Clone the repository somewhere you're allowed to write. Read README.md, scripts/app.sh and scripts/install_staged.py, tell me what the scripts do, and ask if you may run them.
 4. After my yes, run scripts/app.sh. It puts Kurbel in the Applications folder of my home folder and opens it.
-5. Add it to Claude Code with the claude mcp add command from the README.
+5. Ask me to open Kurbel's Settings > Connect and click "Install in Claude Code", and wait until I'm done.
 6. Ask me to start a new session, call the status tool there and tell me which of my apps it found.
 
 Don't use sudo and don't change any security setting. If a step fails, show me the error first.
@@ -66,12 +66,17 @@ Don't use sudo and don't change any security setting. If a step fails, show me t
 git clone https://github.com/pilafdob/kurbel.git
 cd kurbel
 scripts/app.sh
-claude mcp add kurbel -- ~/Applications/Kurbel.app/Contents/Helpers/kurbel
 ```
 
 `scripts/app.sh` builds and signs the app, puts it in `~/Applications` and opens it. If Kurbel is already there, the old copy is kept in `~/Library/Application Support/Kurbel/Backups`.
 
+Then open Kurbel's Settings from the menu bar, choose Connect and click **Install in Claude Code**. That installs a skill, which teaches Claude how to work with Kurbel, together with the tools.
+
 Start a new Claude Code session and ask: "Which of my creative apps can you work with?"
+
+### Updates
+
+Kurbel looks for a new version once a day and shows it in Settings > General, with its notes. When you click **Install and Restart**, your Mac downloads the source of that release from GitHub, builds it with your certificate and swaps the app. The old copy is kept. If the skill in Claude Code is older than the app, Kurbel tells you, and one click updates it.
 
 ### Without a certificate
 
@@ -147,7 +152,7 @@ Agents work on Blender files without its window. To let them into the scene you 
 
 ## Privacy
 
-Kurbel makes no internet connections and collects nothing. Your agent does go online: file names, title text and pictures that it reads through these tools go to the company behind it, under your account with them.
+Kurbel collects nothing. It goes online only for updates: once a day it asks GitHub for the newest version, which you can turn off in Settings, and it downloads one only when you click. GitHub sees your IP address, as with any visit. Your agent goes online too: file names, title text and pictures that it reads through these tools go to the company behind it, under your account with them.
 
 A log of commands, file paths and timings stays on your Mac in `~/Library/Logs/Kurbel`. You can delete it at any time.
 

@@ -17,6 +17,7 @@ struct GeneralPane: View {
                     }
                 }
             }
+            UpdateSection(updater: model.updater)
             Section {
                 Toggle("Show a pink border around apps in use", isOn: $showsBorder).controlSize(.large)
             } footer: {

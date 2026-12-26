@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "kurbel": { "command": "${HOME}/Applications/Kurbel.app/Contents/Helpers/kurbel", "args": [] }
+  }
+}

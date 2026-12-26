@@ -6,7 +6,7 @@ import ServiceManagement
 
 /// Something that needs the user, shown in the Activity window instead of in an alert.
 struct Problem: Identifiable, Equatable {
-    enum Fix { case dismiss, appSettings, screenRecording }
+    enum Fix { case dismiss, appSettings, screenRecording, connect }
     let id: String
     let title: String
     let reason: String
@@ -33,6 +33,9 @@ final class AppModel: ObservableObject {
     /// Set by the app delegate.
     var showSettings: (SettingsPane?) -> Void = { _ in }
     var showActivity: () -> Void = {}
+
+    let updater = MainActor.assumeIsolated { Updater() }
+    var skill = MainActor.assumeIsolated { ClaudeSkill() }
 
     private var refreshing = false
     private var noted: [Problem] = []

@@ -89,6 +89,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let activity = command("Activity", #selector(showActivity), "1")
         if !model.problems.isEmpty { activity.badge = NSMenuItemBadge(string: "\(model.problems.count) need\(model.problems.count == 1 ? "s" : "") attention") }
         menu.addItem(activity)
+        if let release = MainActor.assumeIsolated({ model.updater.release }) { menu.addItem(command("Update to \(Product.name) \(release.version)…", #selector(showUpdate))) }
         menu.addItem(command("Settings…", #selector(showSettings), ","))
         menu.addItem(.separator())
         menu.addItem(command("About \(Product.name)", #selector(showAbout)))
@@ -131,6 +132,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc func resume() { model.resume() }
     @objc func showActivity() { model.showActivity() }
     @objc func showSettings() { model.showSettings(nil) }
+    @objc private func showUpdate() { model.showSettings(.general) }
     @objc func showAbout() { NSApp.activate(); NSApp.orderFrontStandardAboutPanel(nil) }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func endControl(_ item: NSMenuItem) { (item.representedObject as? String).map(model.endControl) }

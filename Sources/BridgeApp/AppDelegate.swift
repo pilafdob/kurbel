@@ -38,6 +38,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do { try BridgeSocket.listen(model.host.serve) } catch { Log.write("host: \(error)"); NSApp.terminate(nil) }
         model.refresh()
         Log.write("app started")
+        lookForUpdates()
+    }
+
+    /// Says how the last update went, then looks for the next one now and every hour. The updater itself keeps to once a day.
+    @MainActor private func lookForUpdates() {
+        let updater = model.updater
+        updater.isBusy = { [weak model] in model?.isWorking ?? false }
+        if let done = updater.finishedUpdate(), !done.worked {
+            model.note(Problem(id: "update", title: "The update to \(done.version) didn't work", reason: "You still have version \(Server.version). Details are in update.log, next to the log.", fix: .dismiss))
+        }
+        Task { @MainActor [model] in
+            await model.skill.look()
+            if model.skill.isOld {
+                model.note(Problem(id: "skill", title: "The skill in Claude Code is from an older version", reason: "Update it so that Claude knows this version's tools.", fix: .connect))
+            }
+        }
+        // A little later: right after an update, the installer may still be checking this app.
+        Timer.scheduledTimer(withTimeInterval: 120, repeats: false) { _ in Task { await updater.cleanUp() } }
+        for (delay, repeats) in [(20.0, false), (3600.0, true)] {
+            Timer.scheduledTimer(withTimeInterval: delay, repeats: repeats) { _ in Task { await updater.checkIfDue() } }
+        }
     }
 
     /// Opening the app again, for example from Finder, helps when the menu bar has no room for the icon.

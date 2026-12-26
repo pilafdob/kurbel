@@ -60,6 +60,7 @@ struct ProblemList: View {
                     switch problem.fix {
                     case .appSettings: Button("Open App Settings…") { model.showSettings(.apps) }
                     case .screenRecording: Button("Allow Screen Recording…", action: model.requestScreenRecording)
+                    case .connect: Button("Open Connect Settings…") { model.showSettings(.connect); model.dismiss(problem) }
                     case .dismiss: Button("Dismiss") { model.dismiss(problem) }
                     }
                 }

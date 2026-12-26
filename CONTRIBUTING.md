@@ -28,6 +28,7 @@ tail -f ~/Library/Logs/Kurbel/bridge.log
 | `Sources/ControlKit` | work inside app windows |
 | `Sources/BridgeHost` | who is connected, what they may do, requests |
 | `Sources/BridgeApp` | the menu bar app |
+| `plugin` | the skill for Claude Code, which the app carries and installs |
 | `integrations/blender` | the add-on for a scene that is open in Blender |
 | `docs/research.md` | what each app allows, and how we know |
 | `docs/permissions.md` | how access to other apps works, and the rules for it |

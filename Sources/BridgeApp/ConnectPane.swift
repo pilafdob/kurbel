@@ -1,7 +1,7 @@
 import BridgeCore
 import SwiftUI
 
-/// How to add the server to Claude. The user does it: this app never changes another app's settings.
+/// How to add Kurbel to Claude: with one click for Claude Code, or by hand.
 struct ConnectPane: View {
     let model: AppModel
 
@@ -15,7 +15,8 @@ struct ConnectPane: View {
 
     var body: some View {
         Form {
-            CopySection(title: "Claude Code", about: "Run this in Terminal, then start a new session.", text: command, button: "Copy Command", model: model)
+            SkillSection(skill: model.skill)
+            CopySection(title: "Claude Code, by hand", about: "Only if you don't install the skill: this connects the tools without it. Run it in Terminal, then start a new session.", text: command, button: "Copy Command", model: model)
             CopySection(title: "Claude for Mac", about: "In Claude, open Settings > Developer > Edit Config. Add this to the file, then restart Claude. If the file already lists servers, add only the inner part.",
                         text: configuration, button: "Copy Configuration", model: model)
         }

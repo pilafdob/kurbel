@@ -1,5 +1,6 @@
 import AppKit
 import BridgeCore
+import BridgeHost
 
 let arguments = CommandLine.arguments
 if let flag = arguments.firstIndex(of: "--write-icon"), flag + 1 < arguments.count {
@@ -13,7 +14,7 @@ if arguments.contains("--serve-test-app") { TestApp.serve() }
 if let flag = arguments.firstIndex(of: "--snapshots"), flag + 1 < arguments.count { Snapshots.run(into: URL(fileURLWithPath: arguments[flag + 1])) }
 #endif
 
-UserDefaults.standard.register(defaults: [ControlBorder.setting: true])
+UserDefaults.standard.register(defaults: [ControlBorder.setting: true, Updater.automatic: true])
 let delegate = AppDelegate()
 NSApplication.shared.delegate = delegate
 NSApplication.shared.setActivationPolicy(.accessory)

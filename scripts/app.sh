@@ -22,6 +22,7 @@ cp .build-app/release/BridgeApp "$app/Contents/MacOS/$name"
 rm -rf .build-app/AppIcon.iconset
 .build-app/release/BridgeApp --write-icon .build-app/AppIcon.iconset
 iconutil -c icns -o "$app/Contents/Resources/AppIcon.icns" .build-app/AppIcon.iconset
+mkdir "$app/Contents/Resources/Skill"; cp -R plugin .claude-plugin "$app/Contents/Resources/Skill/"; find "$app/Contents/Resources/Skill" -name .DS_Store -delete
 cp .build-app/release/creator-bridge "$app/Contents/Helpers/$command"
 identity=$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')
 [[ -n $identity ]] || { echo "No Apple Development certificate found."; exit 1 }

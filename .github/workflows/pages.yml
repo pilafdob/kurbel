@@ -1,7 +1,12 @@
-# Publishes the website in site/ to GitHub Pages. It starts only by hand (Actions -> Run workflow), and needs a public
+# Publishes the website in site/ to GitHub Pages. Needs a public
 # repository with Settings -> Pages -> Source set to GitHub Actions.
 name: Website
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read

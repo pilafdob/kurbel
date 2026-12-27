@@ -18,6 +18,44 @@
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="The words: Let the sun go down. Beside them, a flat drawing of a harbour in the evening with an orange sun half below the sea, titled August.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Kurbel",
+  "description": "A Mac menu bar app that lets Claude and other AI agents build Final Cut Pro timelines, edit Motion titles and work in Pixelmator Pro. Unofficial and in development.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "macOS 15 or later",
+  "softwareVersion": "0.4.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://pilafdob.github.io/kurbel/",
+  "downloadUrl": "https://github.com/pilafdob/kurbel/releases/latest/download/Kurbel.dmg",
+  "codeRepository": "https://github.com/pilafdob/kurbel",
+  "image": "https://pilafdob.github.io/kurbel/media/preview.png",
+  "author": {
+    "@type": "Person",
+    "name": "Filip",
+    "alternateName": "pilafdob",
+    "url": "https://pilafdob.github.io/",
+    "sameAs": [
+      "https://github.com/pilafdob"
+    ]
+  },
+  "featureList": [
+    "Build and validate Final Cut Pro timelines via FCPXML",
+    "Inspect, edit and keyframe Motion templates and projects",
+    "Background rendering via Compressor with preview frames returned to agents",
+    "Works with Pixelmator Pro, Logic Pro and Blender",
+    "Menu bar app and local MCP server for Claude Code and other MCP clients"
+  ]
+}
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -172,7 +210,7 @@ claude mcp add kurbel -- "$PWD/.build/release/creator-bridge" serve</code></pre>
 </section>
 
 <footer class="wrap">
-  <nav aria-label="Project"><a href="https://github.com/pilafdob/kurbel/blob/main/SECURITY.md">Report a security problem</a><a href="https://github.com/pilafdob/kurbel/issues">Report a bug</a><a href="https://github.com/pilafdob/kurbel/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/pilafdob/kurbel/blob/main/LICENSE">MIT licence</a></nav>
+  <nav aria-label="Project"><a href="https://github.com/pilafdob/kurbel/blob/main/SECURITY.md">Report a security problem</a><a href="https://github.com/pilafdob/kurbel/issues">Report a bug</a><a href="https://github.com/pilafdob/kurbel/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/pilafdob/kurbel/blob/main/LICENSE">MIT licence</a><a href="https://pilafdob.github.io/">More projects</a></nav>
   <p>Kurbel is <a href="https://github.com/pilafdob/kurbel/blob/main/LICENSE">MIT licensed</a>. The optional Blender add-on is under GPL-3.0, because it follows the design of <a href="https://github.com/ahujasid/mcp-for-blender">mcp-for-blender</a>.</p>
   <p>Kurbel is an independent project. It isn't made, approved or supported by Apple, Anthropic or the makers of the other apps. Final Cut Pro, Motion, Compressor, Logic Pro, Pixelmator Pro, Keynote, Pages, Numbers, Xcode and Mac are trademarks of Apple Inc. Claude is a trademark of Anthropic. Blender and Affinity belong to their owners.</p>
 </footer>

@@ -92,6 +92,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if let release = MainActor.assumeIsolated({ model.updater.release }) { menu.addItem(command("Update to \(Product.name) \(release.version)…", #selector(showUpdate))) }
         menu.addItem(command("Settings…", #selector(showSettings), ","))
         menu.addItem(.separator())
+        menu.addItem(command("Welcome", #selector(showWelcome)))
         menu.addItem(command("About \(Product.name)", #selector(showAbout)))
         menu.addItem(command("Quit \(Product.name)", #selector(quit), "q"))
     }
@@ -133,6 +134,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc func showActivity() { model.showActivity() }
     @objc func showSettings() { model.showSettings(nil) }
     @objc private func showUpdate() { model.showSettings(.general) }
+    @objc private func showWelcome() { model.showWelcome() }
     @objc func showAbout() { NSApp.activate(); NSApp.orderFrontStandardAboutPanel(nil) }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func endControl(_ item: NSMenuItem) { (item.representedObject as? String).map(model.endControl) }

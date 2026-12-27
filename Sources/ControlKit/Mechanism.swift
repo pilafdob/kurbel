@@ -41,7 +41,8 @@ struct MenuEntry { let title: String, enabled: Bool, submenu: Bool }
 /// so it can be replaced without touching turns, lanes or the checks against acting on an old look.
 /// None of it may use the user's cursor or keyboard focus.
 protocol Mechanism {
-    /// Throws an error for the agent, naming the app, when this app cannot be operated. Must never ask macOS to prompt.
+    /// Throws an error for the agent, naming the app, when this app cannot be operated. For an app the user set to Ask First, macOS may put its
+    /// own question to them; nothing here may ask for more than that one app.
     func requireAccess(to app: App) throws
     /// Items on show in a window, parents first. `complete` is false when a limit was reached.
     func items(in window: Window, limit: Int) throws -> (items: [Item], complete: Bool)

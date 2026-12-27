@@ -132,18 +132,12 @@ final class TimelinePreview {
         context.draw(picture, in: box)
     }
 
-    /// Footage is fitted into the frame unless the clip says otherwise. Titles and nested timelines already have its size.
+    /// Footage is fitted into the frame. Titles and nested timelines already have its size.
     private func fitted(_ picture: CGImage, _ item: XMLElement) -> CGRect {
-        let width = CGFloat(picture.width), height = CGFloat(picture.height)
-        let factor: CGFloat = switch item.first("adjust-conform")?.value("type") {
-        case "fill": max(size.width / width, size.height / height)
-        case "none": originalWidth(item).map { $0 * zoom / width } ?? 1
-        default: min(size.width / width, size.height / height)
-        }
+        // Final Cut Pro 13.0.1 drew these as "fit" when it was tested, so the draft does the same.
+        if let conform = item.first("adjust-conform")?.value("type"), conform != "fit" { omitted.insert("spatial conform \(conform), which Final Cut Pro may ignore; fit in fcp_timeline_edit works") }
+        let width = CGFloat(picture.width), height = CGFloat(picture.height), factor = min(size.width / width, size.height / height)
         return CGRect(x: -width * factor / 2, y: -height * factor / 2, width: width * factor, height: height * factor)
-    }
-    private func originalWidth(_ item: XMLElement) -> CGFloat? {
-        timeline.resource(item)?.value("format").flatMap { timeline.resourcesByID[$0]?.value("width") }.flatMap(Double.init).map { CGFloat($0) }
     }
 
     /// The value of an adjustment at a moment, between its keyframes if it has any.
@@ -174,7 +168,10 @@ final class TimelinePreview {
         let local = (item.time("start") ?? .zero).seconds + since, source = timeline.resource(item)
         switch item.tag {
         case "title", "caption":
-            if item.tag == "title" { omitted.insert("title design and animation: only the words are drawn") }
+            if item.tag == "title" {
+                let template = source?.value("name") ?? "title"
+                omitted.insert(template == "Basic Title" ? "title animation" : "the look, place and size of the title template \(template): only its words are drawn. Render the template with motion_edit and render, or check it after the export")
+            }
             return try words(item)
         case "ref-clip":
             guard let sequence = source?.first("sequence"), let spine = sequence.first("spine") else { return nil }
@@ -235,28 +232,18 @@ final class TimelinePreview {
         }
     }
 
+    /// Basic Title puts the baseline of its first line in the middle of the frame, never wraps, and its points count for a
+    /// frame of 1080 lines: in a vertical video everything is 1920/1080 times larger (measured in an export).
     private func words(_ item: XMLElement) throws -> CGImage {
-        let caption = item.tag == "caption", text = NSMutableAttributedString()
-        for line in item.elements(forName: "text") {
-            if text.length > 0 { text.append(NSAttributedString(string: "\n")) }
-            let runs = line.elements(forName: "text-style")
-            for run in runs.isEmpty ? [line] : runs {
-                let style = item.elements(forName: "text-style-def").first { $0.value("id") == run.value("ref") }?.first("text-style")
-                let points = (caption ? 48 : Double(style?.value("fontSize") ?? "") ?? 72) * zoom
-                let font = CTFontCreateWithName((caption ? "Helvetica" : style?.value("font") ?? "Helvetica Neue") as CFString, points, nil)
-                let parts = (style?.value("fontColor") ?? "1 1 1 1").split(separator: " ").compactMap { Double($0) }
-                let color = CGColor(srgbRed: parts.first ?? 1, green: parts.count > 1 ? parts[1] : 1, blue: parts.count > 2 ? parts[2] : 1, alpha: 1)
-                text.append(NSAttributedString(string: run.stringValue ?? "", attributes: [.init(kCTFontAttributeName as String): font, .init(kCTForegroundColorAttributeName as String): color]))
-            }
-        }
-        var centre = CTTextAlignment.center
-        let style = withUnsafePointer(to: &centre) { CTParagraphStyleCreate([CTParagraphStyleSetting(spec: .alignment, valueSize: MemoryLayout<CTTextAlignment>.size, value: $0)], 1) }
-        text.addAttribute(.init(kCTParagraphStyleAttributeName as String), value: style, range: NSRange(location: 0, length: text.length))
+        let caption = item.tag == "caption", lines = TitleText.lines(item, scale: size.height / 1080)
         return try canvas { context in
-            let setter = CTFramesetterCreateWithAttributedString(text)
-            let needed = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRange(), nil, CGSize(width: size.width * 0.9, height: size.height), nil)
-            let box = CGRect(x: size.width * 0.05, y: caption ? size.height * 0.06 : (size.height - needed.height) / 2, width: size.width * 0.9, height: needed.height + 2)
-            CTFrameDraw(CTFramesetterCreateFrame(setter, CFRange(), CGPath(rect: box, transform: nil), nil), context)
+            let heights = lines.map { CTLineGetBoundsWithOptions($0, []).height }
+            var y = caption ? size.height * 0.06 + heights.dropFirst().reduce(0, +) : size.height / 2
+            for (index, line) in lines.enumerated() {
+                if index > 0 { y -= heights[index] }
+                context.textPosition = CGPoint(x: (size.width - CTLineGetTypographicBounds(line, nil, nil, nil)) / 2, y: y)
+                CTLineDraw(line, context)
+            }
         }
     }
 }

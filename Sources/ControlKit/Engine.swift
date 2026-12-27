@@ -132,14 +132,26 @@ final class Engine {
         // Both are taken before what the agent gets to see: a change in between makes the look seem old, never wrong.
         let foreign = arbiter.foreignChanges(window.id, for: args.session), picture = screen.picture(window)
         var content: [JSON] = [], lines = ["window \(window.id) \"\(window.title)\", \(Int(window.frame.width * scale)) x \(Int(window.frame.height * scale))"]
-        if args.raw["image"] as? Bool != false { content.append(imageContent(jpeg: try jpeg(screen.capture(window, scale: scale, area: nil)))) }
-        if args.raw["elements"] as? Bool != false {
+        let wantsElements = args.raw["elements"] as? Bool != false
+        var noPicture: Error?
+        if args.raw["image"] as? Bool != false {
+            do { content.append(imageContent(jpeg: try jpeg(screen.capture(window, scale: scale, area: nil)))) } catch {
+                // Screen Recording is optional. The elements are enough to work with, as long as there are any.
+                guard wantsElements else { throw error }
+                noPicture = error
+                lines.append("No picture. \(error)")
+            }
+        }
+        if wantsElements {
             do {
                 try mechanism.requireAccess(to: app)
                 let found = try mechanism.items(in: window, limit: 400)
                 lines += found.items.map { describe($0, window, scale, pass.session) }
                 if !found.complete { lines.append("(more not listed; use screen_find)") }
-            } catch { lines.append("No element list. \(error)") }
+            } catch {
+                if let noPicture { throw BridgeError("Nothing to see. \(noPicture) \(error)") }
+                lines.append("No element list. \(error)")
+            }
         }
         try arbiter.check(pass)
         remember(pass.session) { $0.looks[window.id] = Look(size: window.frame.size, scale: scale, foreign: foreign, picture: picture) }
@@ -178,7 +190,7 @@ final class Engine {
         let appear = args.optionalString("text"), gone = args.optionalString("text_gone")
         let seconds = min(30, max(0.2, args.optionalDouble("seconds") ?? 10)), started = Date()
         let first = appear == nil && gone == nil ? screen.picture(window) : nil
-        if appear == nil, gone == nil, first == nil { throw BridgeError("Window \(window.id) cannot be captured, so a change cannot be noticed.") }
+        if appear == nil, gone == nil, first == nil { throw BridgeError("Window \(window.id) cannot be captured, so a change cannot be noticed. Wait for a text instead.") }
         if appear != nil || gone != nil { try mechanism.requireAccess(to: app) }
         while true {
             try arbiter.check(pass)
@@ -290,6 +302,28 @@ final class Engine {
         return result
     }
 
+    // MARK: Longer jobs
+
+    /// Exports a Final Cut Pro project. Nobody else acts in Final Cut Pro through these tools until the export has started.
+    func share(_ args: Arguments) throws -> [JSON] {
+        let order = try FinalCutShare.Order(args), pass = try arbiter.pass(args.session)
+        guard let app = allowedApps(args.session).first(where: { $0.bundleID == FinalCutShare.bundleID }) else {
+            throw BridgeError("Final Cut Pro is not open, or you may not operate it. Open the library first, for example with fcp_import and open_in_app.")
+        }
+        let windows = usefulWindows(of: app, in: screen.windows())
+        try arbiter.hold([app.pid], pass) {
+            try arbiter.whileActing(at: [Place(app: app.bundleID, window: nil)], pass) {
+                defer { windows.forEach { arbiter.noteChange($0.id, by: pass.session) }; arbiter.noteActor(app.pid, pass.session) }
+                try FinalCutShare {
+                    try self.arbiter.check(pass)
+                    guard self.isAllowed(pass.session, app.bundleID) else { throw BridgeError("The user ended your access to \(app.name).") }
+                }.run(order)
+            }
+        }
+        let progress = Compressor.wait(order.output, seconds: min(25, max(0, args.optionalDouble("wait_seconds") ?? 20)))
+        return textContent(progress.merging(["codec": "ProRes 422", "next": "Follow a longer export with render_status and this output. Then check it with preview_frames. For a smaller file, convert it with render and preset h264."]) { $1 })
+    }
+
     // MARK: Turning arguments into actions
 
     private func build(_ kind: String, _ args: Arguments, _ app: App, _ session: String) throws -> Action {
@@ -393,10 +427,10 @@ final class Engine {
         guard window.frame.size == look.size else { throw BridgeError("Window \(window.id) changed size after you looked. Look again.") }
         let local = CGPoint(x: numbers[0] / look.scale, y: numbers[1] / look.scale)
         guard CGRect(origin: .zero, size: window.frame.size).contains(local) else { throw BridgeError("\(name) is outside the window's picture.") }
-        if let then = look.picture {
-            guard let now = screen.picture(window) else { throw BridgeError("Window \(window.id) cannot be captured right now, so \(name) cannot be checked. Try again or use a ref.") }
-            guard then.same(as: now, around: local) else { throw BridgeError("What is at \(name) changed after you looked, perhaps because of the user. Look again.") }
-        }
+        // Without pictures nobody could tell whether something else is there by now.
+        guard let then = look.picture else { throw BridgeError("There is no picture of window \(window.id), so \(name) cannot be checked. Use a ref.") }
+        guard let now = screen.picture(window) else { throw BridgeError("Window \(window.id) cannot be captured right now, so \(name) cannot be checked. Try again or use a ref.") }
+        guard then.same(as: now, around: local) else { throw BridgeError("What is at \(name) changed after you looked, perhaps because of the user. Look again.") }
         let point = CGPoint(x: window.frame.minX + local.x, y: window.frame.minY + local.y), item = mechanism.item(at: point, in: window)
         if let item { try requireUsable(item) }
         return Spot(window: window, point: point, item: item)

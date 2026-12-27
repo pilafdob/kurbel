@@ -95,6 +95,8 @@ enum Pixelmator {
         let properties: JSON
         var children: [Layer] = []
 
+        var withInner: [Layer] { [self] + children.flatMap(\.withInner) }
+
         /// What an outline shows: the essentials, and only settings that differ from the usual.
         var short: JSON {
             var result: JSON = ["id": id, "name": name, "type": kind, "bounds": properties["bounds"] ?? NSNull()]
@@ -197,7 +199,10 @@ enum Pixelmator {
                     throw BridgeError("Step \(index + 1) of \(steps.count) failed: \(error)\(index > 0 ? " The \(index) steps before it were applied." : " Nothing was changed.")")
                 }
             }
-            return ["steps": results, "document": try outline(id)]
+            // The whole outline can be hundreds of lines, and an agent makes dozens of edits. pixelmator_inspect shows it on request.
+            let touched = Set(results.compactMap { $0["layer"] as? String }), all = try layers(of: document).flatMap(\.withInner)
+            let changed = all.filter { touched.contains($0.id) }.map { layer -> JSON in var one = layer.short; one["layers"] = layer.children.isEmpty ? nil : "\(layer.children.count) inside"; return one }
+            return ["steps": results, "changed": changed, "layers_in_document": all.count]
         }
     }
 
@@ -229,6 +234,8 @@ enum Pixelmator {
             let made = try app.make(kind, in: container, atFront: true, properties: properties)
             guard let id = try app.get(try app.property("id", of: made)) as? String else { throw BridgeError("Pixelmator Pro did not say which layer it added.") }
             if let alias = step.optionalString("as") { aliases[alias] = id }
+            // Pixelmator Pro puts a new layer into the group that was used last. Without 'in', the top level is meant.
+            if step.optionalString("in") == nil { try app.move(try layer(id, in: document).reference, to: try app.location(in: document, atFront: true)) }
             try apply(step, to: try layer(id, in: document))
             return ["layer": id]
 
@@ -345,12 +352,30 @@ enum Pixelmator {
         "svg": "SVG", "pdf": "PDF", "psd": "PSD", "pxd": "Pixelmator Pro", "motn": "Motion", "mp4": "MP4", "mov": "QuickTime Movie", "exr": "OpenEXR", "avif": "HDR AVIF",
     ]
 
-    static func export(_ id: String, to path: String, format: String?, options: JSON) throws -> JSON {
+    static func export(_ id: String, to path: String, format: String?, options: JSON, only names: [String] = [], userDocument: Bool = false) throws -> JSON {
         let output = try Paths.newFile(path, extensions: formats.keys.sorted())
         let kind = format ?? formats[output.pathExtension.lowercased()]!
         var arguments: JSON = ["to": output, "as": kind]
         if !options.isEmpty { arguments["with_properties"] = options }
-        try app.session { _ = try app.call("export", on: try document(id), arguments) }
+        try app.session {
+            let document = try document(id)
+            guard !names.isEmpty else { _ = try app.call("export", on: document, arguments); return }
+            // Everything else is hidden for the moment of the export.
+            try checkOwner(id, allowed: userDocument)
+            let chosen = Set(try names.map { try layer($0, in: document).id })
+            var hidden: [Layer] = []
+            func hide(_ layers: [Layer]) throws {
+                for layer in layers where !chosen.contains(layer.id) {
+                    if layer.children.contains(where: { $0.withInner.contains { chosen.contains($0.id) } }) { try hide(layer.children); continue }
+                    guard layer.properties["visible"] as? Bool != false else { continue }
+                    try app.set("visible", of: layer.reference, to: false)
+                    hidden.append(layer)
+                }
+            }
+            defer { for layer in hidden { try? app.set("visible", of: layer.reference, to: true) } }
+            try hide(try layers(of: document))
+            _ = try app.call("export", on: document, arguments)
+        }
         guard let size = Self.size(of: output) else { throw BridgeError("Pixelmator Pro reported success but wrote no file at \(output.path).") }
         return ["output": output.path, "format": kind, "bytes": size]
     }

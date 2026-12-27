@@ -16,7 +16,7 @@ The name is in `Product` (BridgeCore/Server.swift) and App/Info.plist, the versi
 
 1. Agents start with the background tools and turn-taking. `screen_control_start` can only be granted for apps the user chose in Settings > Apps. None are chosen at first.
 2. The request window names the app the agent runs in and who signed it, then the program that started it. The agent's own name and reason are quoted, with line breaks and invisible characters removed.
-3. A yes counts for one connection and the apps in the request. ControlKit asks the gate again before every action. Silence for 50 seconds means no, and a refused program can't ask again for a minute.
+3. A yes counts for the apps in the request until the agent's program quits, also after it gives control back or reconnects. It is kept in memory only, for one run of the same program in the same app under the same name, and only for connections through our own tool. Ending control, disconnecting the agent, a no, Stop All or turning the app off clears it. ControlKit asks the gate again before every action. Silence for 50 seconds means no, and a refused program can't ask again for a minute.
 4. Always Allow is remembered only when the app and the program are signed, the program isn't a script interpreter or shell, and the connection comes from our own signed tool.
 5. Stop All ends screen control, denies open requests and blocks every tool until the user resumes. Background work that is already running, such as a render, finishes.
 
@@ -33,7 +33,7 @@ Choices are kept in the login keychain. Another program can't read or forge them
 
 ## Restarts
 
-When the app restarts, the tool introduces the client again. Calls that were running are answered with an error and never repeated. Screen control has to be approved again. If the app was quit, the tool doesn't open it again; calls wait 15 seconds and then say so.
+When the app restarts, the tool introduces the client again. Calls that were running are answered with an error and never repeated. Screen control has to be approved again, unless Always Allow was chosen. If the app was quit, the tool doesn't open it again; calls wait 15 seconds and then say so.
 
 ## For developers
 

@@ -4,12 +4,12 @@ import Carbon.HIToolbox
 import Foundation
 
 /// Operates apps the person chose one by one in macOS. Accessibility comes first, because it needs neither cursor nor focus.
-/// What it cannot do is sent as events to that one app. How far macOS lets such events through for a chosen app is unproven,
+/// What it cannot do is sent as events to that one app. macOS lets those through, but Final Cut Pro ignores them,
 /// so the engine always checks for an effect.
 struct ChosenApps: Mechanism {
     func requireAccess(to app: App) throws {
-        guard Access.isAllowed(app.bundleID) else { throw Access.missing(app) }
-        // The check above is advisory; the app has the last word.
+        // The app has the last word, so it is asked directly. The advisory check says no for an app set to Ask First until
+        // someone answered, and macOS only puts that question when a request arrives.
         if Element.app(app.pid).read("AXRole").error == .apiDisabled { throw Access.missing(app) }
     }
 
@@ -22,7 +22,10 @@ struct ChosenApps: Mechanism {
 
     /// Matched by position and title, as there is no public link between the two kinds of window.
     private func element(of window: Window) throws -> Element {
-        let app = Element.app(window.pid), all = app.elements("AXWindows").compactMap { element in element.facts.map { (element, $0) } }
+        let app = Element.app(window.pid)
+        // The list leaves out windows on another desktop, but the app still names its main one.
+        let listed = app.elements("AXWindows"), others = ["AXMainWindow", "AXFocusedWindow"].compactMap(app.element).filter { !listed.contains($0) }
+        let all = (listed + Set(others)).compactMap { element in element.facts.map { (element, $0) } }
         let near = all.filter { _, facts in facts.frame.map { abs($0.minX - window.frame.minX) < 2 && abs($0.minY - window.frame.minY) < 2 && abs($0.width - window.frame.width) < 2 && abs($0.height - window.frame.height) < 2 } ?? false }
         let exact = near.count > 1 ? near.filter { $0.1.title == window.title } : near
         guard exact.count == 1 else {
@@ -101,7 +104,9 @@ struct ChosenApps: Mechanism {
             if let element = spot.item?.handle.base as? Element, modifiers.isEmpty, count == 1 {
                 let wanted = button == .left ? "AXPress" : "AXShowMenu"
                 if element.actions.contains(wanted) { try require(element.perform(wanted), "press it"); return "accessibility" }
+                if button == .left, element.select() { return "accessibility, by selecting it" }
             }
+            if let element = spot.item?.handle.base as? Element, modifiers.isEmpty, count == 2, button == .left, element.open() { return "accessibility, by opening it" }
             try Gesture.click(at: spot.point, button, count: count, modifiers) { try Events.send($0, to: spot.window) }
             return "events to the app"
 
@@ -110,6 +115,8 @@ struct ChosenApps: Mechanism {
             return "events to the app"
 
         case .scroll(let spot, let right, let down):
+            let element = spot.item?.handle.base as? Element ?? Element.app(spot.window.pid).hit(spot.point)
+            if element?.scroll(right: right, down: down) == true { return "accessibility" }
             Events.scroll(spot, right, down)
             return "events to the app"
 
@@ -117,6 +124,7 @@ struct ChosenApps: Mechanism {
             return try type(text, spot, window, replace, check)
 
         case .key(let key, let modifiers, let window):
+            if try press(key, modifiers, window) { return "accessibility" }
             try Events.key(key, modifiers, window)
             return "events to the app"
 
@@ -134,6 +142,33 @@ struct ChosenApps: Mechanism {
             if size != window.frame.size { try require(element.set("AXSize", AXValueCreate(.cgSize, &size)!), "resize the window") }
             return "accessibility"
         }
+    }
+
+    /// Does what the keys stand for: a dialog's own buttons for Return and Escape, otherwise the menu command with that shortcut.
+    private func press(_ key: String, _ modifiers: Set<Modifier>, _ window: Window) throws -> Bool {
+        if modifiers.isEmpty, let name = ["return": "AXDefaultButton", "enter": "AXDefaultButton", "escape": "AXCancelButton"][key],
+           let button = try? element(of: window).element(name) {
+            guard button.facts?.enabled != false else { throw BridgeError("The button that \(key) presses is disabled right now.") }
+            try require(button.perform("AXPress"), "press the button")
+            return true
+        }
+        let app = Element.app(window.pid)
+        // Without a modifier, a key typed into a field is text.
+        if modifiers.isDisjoint(with: [.cmd, .ctrl]), app.element("AXFocusedUIElement")?.isText == true { return false }
+        guard let bar = app.element("AXMenuBar"), let entry = command(Shortcut(key, modifiers), in: bar) else { return false }
+        guard entry.read("AXEnabled").value as? Bool != false else { throw BridgeError("\(entry.string("AXTitle") ?? key) has this shortcut and is disabled right now.") }
+        try require(entry.perform("AXPress"), "choose the command")
+        return true
+    }
+
+    private func command(_ wanted: Shortcut, in menu: Element) -> Element? {
+        for entry in below(menu) {
+            // Quit has its own refusal; a shortcut must not lead around it.
+            if let character = entry.read("AXMenuItemCmdChar").value as? String, let bits = entry.read("AXMenuItemCmdModifiers").value as? Int,
+               Shortcut(character: character, bits: bits) == wanted { return entry }
+            if let found = command(wanted, in: entry) { return found }
+        }
+        return nil
     }
 
     private func type(_ text: String, _ spot: Spot?, _ window: Window, _ replace: Bool, _ check: () throws -> Void) throws -> String {

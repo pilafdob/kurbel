@@ -5,7 +5,7 @@ extension AppGuides {
         app: .keynote,
         title: "Keynote",
         aliases: ["key", "slides", "presentation", "pptx"],
-        summary: "Themes, Magic Move, builds, transparent ProRes 4444 video export (No Fill), .keyx format, Apple's built-in MCP server, and keynote_export.",
+        summary: "Themes, Magic Move, builds, transparent ProRes 4444 video export by hand (No Fill), .keyx format, Apple's built-in MCP server, and keynote_export.",
         sections: [
             .init(
                 id: "overview",
@@ -31,10 +31,10 @@ extension AppGuides {
 
                 - `iwork_servers()` — reports whether Keynote is installed, running, and listening for MCP (`http://127.0.0.1:<port>/mcp`), and returns the exact `claude mcp add --transport http keynote <URL>` command.
                 - `keynote_export(path?, format?, output, options?, wait_seconds?)` — exports a temporary copy of a `.key`, `.pptx`, or `.ppt` file in the background (never modifies or upgrades the original).
-                  - `format`: `png`, `jpg`, `tiff` (writes one image per slide into a **new folder** — `output` must have NO extension!), `mov`, `m4v`, `pdf`, `pptx`.
+                  - `format`: `png`, `jpg`, `tiff` (writes one image per slide into a **new folder** — `output` must have NO extension!), `m4v`, `pdf`, `pptx`.
                   - `options`:
-                    - `movie_format`: `format1080p` or `format2160p`.
-                    - `movie_codec`: `h264`, `HEVC`, `AppleProRes422`, or `AppleProRes4444` (to preserve transparency).
+                    - `movie_format`: `format720p`, `format1080p` or `format2160p`.
+                    - Movies are always H.264 without transparency: Keynote's scripting ignores other codecs.
                     - `movie_framerate`: `FPS30` or `FPS60`.
                     - `all_stages`: `true` to export one image per build stage.
                     - `skipped_slides`: include skipped slides.
@@ -56,7 +56,7 @@ extension AppGuides {
                 ### Create a Transparent Animated Overlay for Final Cut Pro
                 1. Ensure the slide background (and layout) is set to **No Fill** in the **Format** sidebar.
                 2. Add **Magic Move** or **Build In/Out** animations.
-                3. Export via `keynote_export(path: "/path/overlay.key", format: "mov", output: "/path/overlay-v1.mov", options: {"movie_format": "format1080p", "movie_codec": "AppleProRes4444", "movie_framerate": "FPS30"})` — or in the UI: **File > Export To > Movie…** -> Resolution: **Custom…** -> Compression Type: **Apple ProRes 4444** -> check **Export with transparent background**.
+                3. `keynote_export` can't write ProRes or transparency. The user exports it in Keynote: **File > Export To > Movie…** -> Resolution: **Custom…** -> Compression Type: **Apple ProRes 4444** -> check **Export with transparent background**.
                 4. Verify frames with `preview_frames`, then place into Final Cut Pro via `fcp_build_timeline`.
                 """#
             ),
@@ -85,7 +85,7 @@ extension AppGuides {
                 title: "Known Limits, Safety Rules & Common Traps",
                 body: #"""
                 - **Slide image exports require an extensionless folder**: `output` for `png`, `jpg`, and `tiff` must be a new folder path without `.png`/`.jpg`/`.tiff`.
-                - **Transparency requires `No Fill`**: exporting `AppleProRes4444` still produces an opaque background unless the slide background (and master layout) is set to **No Fill**.
+                - **Transparency requires `No Fill`**: a ProRes 4444 movie still produces an opaque background unless the slide background (and master layout) is set to **No Fill**.
                 - **Password-protected or dialog-blocked files**: `keynote_export` opens a working copy in the background and will time out if Keynote prompts for a password or dialog.
                 - **Apple's MCP server requirements**: Keynote must remain open with a document open, requires macOS 27+ and an active Creator Studio subscription, and prompts with Touch ID/password on first connection.
                 - **Never overwrite**: always pass a new file or folder path to `keynote_export`.

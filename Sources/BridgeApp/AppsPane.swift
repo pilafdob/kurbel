@@ -21,7 +21,7 @@ struct AppsPane: View {
                 }
             } footer: {
                 Text(Access.isOffered
-                     ? "In the background, agents work with files and with each app's own scripting. That is enough for most jobs. Screen control is extra: agents may ask you to let them click and type in the app's windows."
+                     ? "In the background, agents work with files and with each app's own scripting. That is enough for most jobs. Exporting a finished movie from Final Cut Pro needs screen control: agents may then ask you to let them use the app's menus, buttons and text fields."
                      : "In the background, agents work with files and with each app's own scripting. Screen control needs macOS 27.3 or later.")
                     .footnote()
             }
@@ -37,7 +37,7 @@ struct AppsPane: View {
                         if model.canSeeScreen { Text("Allowed").foregroundStyle(Style.secondaryText) } else { Button("Allow Screen Recording…", action: model.requestScreenRecording) }
                     } label: {
                         Text("Screen Recording")
-                        Text("Lets agents with screen control see the windows they work in.").foregroundStyle(Style.secondaryText)
+                        Text("Optional. Without it, agents with screen control work from the list of buttons and texts, without pictures.").foregroundStyle(Style.secondaryText)
                     }
                 }
             }
@@ -65,13 +65,16 @@ struct AppRow: View {
                 if app.url == nil {
                     Text("Not installed").font(.callout).foregroundStyle(Style.secondaryText)
                 } else if chosen, !model.allowedByMacOS.contains(app) {
-                    Text("macOS doesn't allow control yet").font(.callout).foregroundStyle(Style.secondaryText)
+                    Text("Not allowed yet, or set to Ask First").font(.callout).foregroundStyle(Style.secondaryText)
                 }
             }
             Spacer()
+            if chosen, app.url != nil, !model.allowedByMacOS.contains(app) {
+                Button("Set Up…") { model.allowInMacOS(app) }.controlSize(.small).accessibilityLabel("Set up \(app.title) in System Settings")
+            }
             Toggle("\(app.title), background", isOn: Binding { model.policy.allowsBackground(app) } set: { model.setBackground(app, $0) })
                 .frame(width: Self.column)
-            Toggle("\(app.title), screen control", isOn: Binding { chosen } set: { $0 ? explain() : model.removeControl(app) })
+            Toggle("\(app.title), screen control", isOn: Binding { chosen } set: { $0 ? model.chooseForControl(app) : model.removeControl(app) })
                 .disabled(!Access.isOffered && !chosen)
                 .frame(width: Self.column)
         }
@@ -79,18 +82,5 @@ struct AppRow: View {
         .controlSize(.large)
         .labelsHidden()
         .disabled(app.url == nil)
-    }
-
-    /// Says what macOS will ask before it asks.
-    private func explain() {
-        let alert = NSAlert()
-        alert.messageText = "Let agents ask to control \(app.title)?"
-        alert.informativeText = "macOS will ask whether \(Product.name) may control \(app.title), and only \(app.title). Each agent still has to ask you as well."
-        alert.addButton(withTitle: "Continue")
-        alert.addButton(withTitle: "Cancel")
-        // Choosing this is a decision, so Return doesn't make it.
-        alert.buttons[0].keyEquivalent = ""
-        guard let window = NSApp.keyWindow else { return }
-        alert.beginSheetModal(for: window) { if $0 == .alertFirstButtonReturn { model.chooseForControl(app) } }
     }
 }

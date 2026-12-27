@@ -29,7 +29,7 @@ public enum Compressor {
         try checkOutput(output)
         let source = try MotionDocument.file(given)
         guard !["fcpxml", "fcpxmld", "fcpbundle"].contains(source.pathExtension) else {
-            throw BridgeError("Compressor's command line cannot render Final Cut Pro timelines. The user can open the library and use File > Share.")
+            throw BridgeError("Compressor's command line cannot render Final Cut Pro timelines. Use fcp_share, which appears after screen_control_start for Final Cut Pro.")
         }
         guard !["moti", "moef", "motr"].contains(source.pathExtension) else {
             throw BridgeError("Only Motion projects render. Save this template under a .motn name with motion_edit, then render that.")
@@ -181,7 +181,8 @@ public enum Compressor {
         let final = attributes(output)
         if working.isEmpty, let final, final.size > 0 {
             // Conversions are copied into place in pieces, without a file beside them. Done means that it has stopped changing.
-            return (Date().timeIntervalSince(final.changed) < 1 ? "Rendering" : "Successful", final.size)
+            // Final Cut Pro pauses longer than a second while it exports, and its file already opens then.
+            return (Date().timeIntervalSince(final.changed) < 4 ? "Rendering" : "Successful", final.size)
         }
         let written = working.map(\.size).max() ?? 0
         guard let lastChange = (working.map(\.changed) + [final?.changed].compactMap { $0 }).max() else { return ("Not found", 0) }

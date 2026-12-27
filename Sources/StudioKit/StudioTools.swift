@@ -35,7 +35,7 @@ public enum StudioTools {
     }
 
     static let pixelmatorEdit = Tool(name: "pixelmator_edit", description: """
-        Change a Pixelmator Pro document with a list of steps, run in order. Colours are #RRGGBB. Positions are pixels from the top left. New layers go to the front. \
+        Change a Pixelmator Pro document with a list of steps, run in order. Colours are #RRGGBB. Positions are pixels from the top left. New layers go to the front, outside all groups unless in names one. The answer lists only the layers that were changed. \
         do "add": type (text, image, rectangle, rounded_rectangle, ellipse, polygon, star, line, group, color_adjustments, effects), optionally in a group; image needs path; as gives the layer a name for later steps. \
         do "set": change a layer. Both take properties (name, position [x, y], width, height, opacity, rotation, blend_mode, visible, locked), text, text_style (font, size, color), \
         style (fill_color, stroke_width, stroke_color, shadow_blur, shadow_opacity), adjust (exposure, contrast, saturation, custom_lut) and effects ([{type: gaussian, radius: 20}]). \
@@ -75,8 +75,10 @@ public enum StudioTools {
             "document": documentField, "output": field("string", "New file"),
             "format": field("string", "Only to override the extension: Animated GIF, Animated PNG, HDR JPEG, HDR HEIC, HDR PNG"),
             "options": field("object", "compression_factor 1 to 100, bits_per_channel 8 or 16, color_profile, frame_rate"),
+            "layers": array(field("string", "Layer id or unique name"), "Export only these layers or groups, at their place in the full canvas, with the rest transparent. Good for animating parts of a design in Final Cut Pro"),
+            "user_document": userDocument,
         ], required: ["document", "output"]), readOnly: false) { args in
-        text(try Pixelmator.export(try args.string("document"), to: try args.string("output"), format: args.optionalString("format"), options: args.raw["options"] as? JSON ?? [:]))
+        text(try Pixelmator.export(try args.string("document"), to: try args.string("output"), format: args.optionalString("format"), options: args.raw["options"] as? JSON ?? [:], only: args.raw["layers"] as? [String] ?? [], userDocument: args.raw["user_document"] as? Bool ?? false))
     }
 
     static let pixelmatorClose = Tool(name: "pixelmator_close", description: "Close a Pixelmator Pro document without saving. Export first if the work should be kept.",
@@ -149,7 +151,7 @@ public enum StudioTools {
 
     // One per app, so that switching an app off in Kurbel also switches off its exports.
     static let keynoteExport = export("keynote", "Keynote or PowerPoint presentation", "Slide images go into a new folder, one per slide. Good for turning slides into video material.",
-        "movie_format (format1080p, format2160p), movie_codec (h264, HEVC, AppleProRes422, or AppleProRes4444 to keep transparency), movie_framerate (FPS30, FPS60), all_stages (one image per build), skipped_slides")
+        "movie_format (format720p, format1080p, format2160p), movie_framerate (FPS30, FPS60). Movies are H.264 without transparency, all_stages (one image per build), skipped_slides")
     static let pagesExport = export("pages", "Pages or Word document", "", "image_quality, title and author for epub, include_comments")
     static let numbersExport = export("numbers", "Numbers, Excel or CSV spreadsheet", "", "exclude_summary_worksheet, include_comments")
 

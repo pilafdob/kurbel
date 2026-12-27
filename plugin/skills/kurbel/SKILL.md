@@ -19,7 +19,7 @@ The `kurbel` tools work in the creative apps on the user's Mac, mostly in the ba
 - Changes: `fcp_timeline_read` first, then `fcp_timeline_edit` with the ids it gives. The result is a new project, and the original stays. Read again before a second edit, because ids change with the clips.
 - `fcp_effects` finds effects and shows the range of each value. Many run from 0 to 1.
 - `preview_frames` draws a draft of a timeline. It lists what the draft leaves out, so pass that on.
-- Only the user can export the finished film, with File > Share.
+- To export the finished film, call `screen_control_start` for Final Cut Pro, then `fcp_share` with the library, the project and a new .mov. The user has to allow it once. Look at the result with `preview_frames`, and make a smaller H.264 file with `render` if needed.
 - If a library is open in Final Cut Pro, change it only when the user asked for that, with `fcp_import`, `open_in_app` and `user_asked`.
 
 ## Motion

@@ -8,7 +8,7 @@
 import argparse, contextlib, itertools, json, socket, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import os, plistlib, shutil, subprocess
+import os, plistlib, shutil, signal, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.expanduser("~/Applications/Creator Bridge Fixture.app")
@@ -124,10 +124,16 @@ def run(folder, actions, server=HOST, staged=False, ask=False):
         windows, logs = [], []
         for i, name in enumerate("AB"):
             log = folder / (name + ".jsonl")
-            proc = launch(stack, [BINARY, "--name", name, "--log", log, "--origin", f"{40+580*i},90"])
+            options = ["--name", name, "--log", log, "--origin", f"{40+580*i},90"]
+            if staged:
+                # Started as a child, macOS would take it for part of the terminal and refuse the user's permission for it.
+                subprocess.run(["open", "-n", "-g", FIXTURE, "--args", *options], check=True)
+            else:
+                proc = launch(stack, [BINARY, *options])
             ready = until(lambda: events(log, "ready"), "Fixture startup")[0]
             wid = ready["window"]
-            require(ready["pid"] == proc.pid, "Unexpected process")
+            if staged: stack.callback(os.kill, ready["pid"], signal.SIGTERM)
+            else: require(ready["pid"] == proc.pid, "Unexpected process")
             windows.append(wid)
             logs.append(log)
         if staged:
@@ -431,8 +437,12 @@ def self_test(folder):
         bench.settled("B")
         ok("the host dying halfway through a drag: the test app lets go by itself")
 
-        for name in "ABC": require(not rows(name, "activated"), f"{name} came to the front")
-        ok("no test window ever became the active app")
+        # macOS may put a new app in front when it starts. What counts is that the engine never does.
+        started = max(rows(name, "host connected")[0]["time"] for name in "ABC")
+        for name in "ABC":
+            if any(row["time"] < started for row in rows(name, "activated")): print(f"NOTE {name} was in front from its start, so not everything ran in the background", flush=True)
+            require(not [row for row in rows(name, "activated") if row["time"] > started], f"{name} came to the front")
+        ok("the engine never made a test window the active app")
     print(f"{passed} checks passed", flush=True)
 
 

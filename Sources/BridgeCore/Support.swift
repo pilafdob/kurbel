@@ -9,9 +9,12 @@ public struct BridgeError: Error, CustomStringConvertible {
 }
 
 /// Appends to ~/Library/Logs/Kurbel/bridge.log. stdout is reserved for the MCP protocol.
+/// Unit tests provoke errors on purpose, so they write to a temporary file and leave the user's log alone.
 public enum Log {
-    public static let url = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Logs/Kurbel/bridge.log")
+    public static let url = isTesting
+        ? FileManager.default.temporaryDirectory.appendingPathComponent("kurbel-tests-\(getpid())/bridge.log")
+        : FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Kurbel/bridge.log")
+    private static let isTesting = ["xctest", "swiftpm-testing-helper"].contains(ProcessInfo.processInfo.processName)
     private static let lock = NSLock()
 
     public static func write(_ message: String) {

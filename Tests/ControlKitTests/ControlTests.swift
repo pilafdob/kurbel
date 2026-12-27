@@ -284,6 +284,20 @@ import Testing
         #expect(refusal { try engine.call("a", "screen_click", ["window": 1, "at": [30, 30]]) }.contains("no access to One"))
     }
 
+    @Test func withoutPicturesAgentsWorkWithRefsOnly() throws {
+        world.canCapture = false
+        let seen = try engine.call("a", "screen_look", ["window": 1])
+        #expect(seen.contains("No picture. cannot capture") && seen.contains("clip0"))
+        #expect(refusal { try engine.call("a", "screen_look", ["window": 1, "elements": false]) }.contains("cannot capture"))
+        #expect(refusal { try engine.call("a", "screen_look", ["window": 1, "zoom": [0, 0, 50, 50]]) }.contains("cannot capture"))
+        #expect(refusal { try engine.call("a", "screen_click", ["window": 1, "at": [30, 30]]) }.contains("Use a ref"))
+        #expect(refusal { try engine.call("a", "screen_drag", ["window": 1, "ref": try ref("a", 1, "clip0"), "to": [30, 90]]) }.contains("Use a ref"))
+        #expect(world.dropped.isEmpty)
+        #expect(try engine.call("a", "screen_click", ["window": 1, "ref": try ref("a", 1, "clip0")]).contains("unknown"))
+        world.access = false
+        #expect(refusal { try engine.call("a", "screen_look", ["window": 1]) }.contains("Nothing to see"))
+    }
+
     @Test func reportsWhatWasSeenRatherThanWhatWasSent() throws {
         let ref = try ref("a", 1, "clip0")
         world.ignoresInput = true
@@ -299,4 +313,12 @@ import Testing
         #expect(message.contains("Step 2 (click) failed") && message.contains("window changed") && message.contains("Steps not tried: 1"))
         #expect(world.dropped == ["clip0"])
     }
+}
+
+@Test func menuShortcutsAreReadLikeTheMenuShowsThem() {
+    #expect(Shortcut(character: "Z", bits: 1) == Shortcut("z", [.cmd, .shift]))
+    #expect(Shortcut(character: "e", bits: 0) == Shortcut("e", [.cmd]))
+    #expect(Shortcut(character: " ", bits: 8) == Shortcut("space", []))
+    #expect(Shortcut(character: "+", bits: 6) == Shortcut("plus", [.cmd, .alt, .ctrl]))
+    #expect(Shortcut(character: "", bits: 0) == nil)
 }

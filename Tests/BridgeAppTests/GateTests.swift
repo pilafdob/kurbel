@@ -131,6 +131,52 @@ private let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().a
         #expect(gate.policy.approvals.isEmpty)
     }
 
+    @Test func approvalLastsUntilTheProgramQuits() throws {
+        let gate = gate()
+        #expect(try ask(gate, answer: .allow).get() == [.motion])
+        gate.end(session: "s")
+        #expect(gate.apps(for: "s").isEmpty)
+        #expect(try ask(gate, answer: nil).get() == [.motion])
+        #expect(try ask(gate, session: "reconnected", answer: nil).get() == [.motion])
+        #expect(gate.policy.approvals.isEmpty)
+        // Another app, run or name, or a connection that skips our tool, is a new question.
+        #expect(throws: BridgeError.self) { try ask(gate, session: "run", client(origin: "2"), answer: .deny).get() }
+        #expect(throws: BridgeError.self) { try ask(gate, session: "tool", client(ourTool: false, origin: "3"), answer: .deny).get() }
+        #expect(try ask(gate, session: "name", client("other"), answer: .allow).get() == [.motion])
+        #expect(try ask(gate, session: "app", apps: ["Motion", "Logic Pro"], answer: .allow).get() == [.motion, .logic])
+        // Restarting Kurbel forgets it.
+        #expect(try ask(self.gate(), answer: .allow).get() == [.motion])
+    }
+
+    @Test func skippingOurToolIsNeverRemembered() throws {
+        let gate = gate(), stranger = client(ourTool: false)
+        _ = try ask(gate, stranger, answer: .allow).get()
+        gate.end(session: "s")
+        #expect(try ask(gate, stranger, answer: .allow).get() == [.motion])
+    }
+
+    @Test func theUserTakingControlAwayEndsTheApproval() throws {
+        for take in [{ $0.revoke(session: "s", client: client()) }, { $0.stopAll(); $0.resume() },
+                     { try? $0.change { $0.controlOn = [] }; try? $0.change { $0.controlOn = [CreatorApp.motion.rawValue] } }] as [(Gate) -> Void] {
+            let gate = gate()
+            _ = try ask(gate, answer: .allow).get()
+            _ = try ask(gate, session: "second", answer: nil).get()
+            take(gate)
+            #expect(gate.apps(for: "s").isEmpty && gate.apps(for: "second").isEmpty)
+            #expect(try ask(gate, answer: .allow).get() == [.motion])
+        }
+        // Also after the agent gave control back itself, and after a no to another question.
+        store.save({ var policy = Policy(); policy.controlOn = [CreatorApp.motion.rawValue, CreatorApp.logic.rawValue]; return policy }())
+        let gate = gate()
+        _ = try ask(gate, answer: .allow).get()
+        gate.end(session: "s")
+        gate.revoke(session: "s", client: client())
+        _ = try ask(gate, answer: .allow).get()
+        gate.end(session: "s")
+        #expect(throws: BridgeError.self) { try ask(gate, session: "t", apps: ["Logic Pro"], answer: .deny).get() }
+        #expect(throws: BridgeError.self) { try ask(gate, session: "u", answer: nil).get() }
+    }
+
     @Test func revokedApprovalAsksAgain() throws {
         let gate = gate()
         _ = try ask(gate, answer: .always).get()
@@ -150,7 +196,7 @@ private let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().a
         let gate = gate()
         _ = try ask(gate, answer: .allow).get()
         Thread.detachNewThread { try? eventually("request") { !gate.requests.isEmpty }; gate.stopAll() }
-        #expect(throws: BridgeError.self) { try ask(gate, session: "waiting", answer: nil).get() }
+        #expect(throws: BridgeError.self) { try ask(gate, session: "waiting", client(origin: "2"), answer: nil).get() }
         #expect(gate.apps(for: "s").isEmpty)
         #expect(throws: BridgeError.self) { try ask(gate, answer: nil).get() }
         gate.resume()
@@ -196,4 +242,23 @@ private let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().a
     // Growing downwards keeps the top edge.
     let taller = BorderGeometry.corrected(placed!, reported: wanted, wanted: CGRect(x: 464, y: 184, width: 632, height: 600), screenHeight: 1100)!
     #expect(taller.maxY == placed!.maxY && taller.height == 600)
+}
+
+@Test func theBorderStaysOnTheScreen() {
+    let screen = CGRect(x: 0, y: 57, width: 1710, height: 1017)
+    // Final Cut Pro as it usually is: as large as the screen allows.
+    let full = BorderGeometry.shape(around: screen, screen: screen, line: 3, light: 20)
+    #expect(full.tight == Set(BorderGeometry.Side.allCases) && screen.contains(full.line.insetBy(dx: -1.5, dy: -1.5)))
+    #expect(BorderGeometry.strips(full, depth: 26).allSatisfy { full.line.contains($0.rect) })
+    let free = CGRect(x: 300, y: 300, width: 600, height: 400)
+    #expect(BorderGeometry.shape(around: free, screen: screen, line: 3, light: 20) == .init(line: free, tight: []))
+    let half = BorderGeometry.shape(around: CGRect(x: 0, y: 200, width: 800, height: 600), screen: screen, line: 3, light: 20)
+    #expect(half.tight == [.left] && half.line.maxX == 800 && half.line.minX > 0)
+}
+
+@Test func aBorderBehindItsWindowIsNoticed() {
+    // Seen with Final Cut Pro, which has a second window of one point in front: nothing else in the order changed.
+    #expect(BorderGeometry.isCovered(border: 60, window: 24, order: [41, 24, 59, 60]))
+    #expect(!BorderGeometry.isCovered(border: 60, window: 24, order: [41, 60, 24, 59]))
+    #expect(!BorderGeometry.isCovered(border: 60, window: 24, order: [41, 24]))
 }

@@ -95,8 +95,15 @@ public final class AgentHost {
     public func stopAll() { gate.stopAll(); screen.stop() }
     public func resume() { screen.resume(); gate.resume() }
 
+    /// The user takes screen control away from this agent. It has to ask again.
+    public func endControl(_ session: String) {
+        guard let client = locked({ connections[session]?.client }) else { return gate.end(session: session) }
+        gate.revoke(session: session, client: client)
+    }
+
     public func disconnect(_ session: String) {
         guard let connection = locked({ connections[session] }) else { return }
+        endControl(session)
         shutdown(connection.handle.fileDescriptor, SHUT_RDWR)
     }
 
@@ -128,9 +135,9 @@ public final class AgentHost {
 
     private func startTool(_ session: String) -> Tool {
         Tool(name: "screen_control_start", description: """
-            Experimental: ask the user to let you see and operate app windows with clicks, typing and dragging. This works only for apps the user has chosen in Settings, which are none by default. \
-            Use it only when no background tool can do the job. If you have your own computer use, take a turn with turn_take and use that instead. Ask only for the apps you need. \
-            The user sees your reason and has 50 seconds to answer. After approval new tools appear; list the tools again if they don't.
+            Ask the user to let you see app windows and use their menus, buttons, lists and text fields. Dragging and drawing usually don't work. This works only for apps the user has chosen in Settings, which are none by default. \
+            For Final Cut Pro this also brings fcp_share, which exports finished movies. Otherwise use it only when no background tool can do the job. If you have your own computer use, take a turn with turn_take and use that instead. Ask only for the apps you need. \
+            The user sees your reason and has 50 seconds to answer. Their yes counts until your program quits, so asking for the same apps again needs no new answer. After approval new tools appear; list the tools again if they don't.
             """,
              schema: Schema.object([
                 "apps": ["type": "array", "items": ["type": "string", "enum": CreatorApp.allCases.map(\.title)], "minItems": 1, "description": "Apps you need to operate"],
@@ -139,12 +146,12 @@ public final class AgentHost {
             guard let self, let client = locked({ self.connections[session]?.client }) else { throw BridgeError("This connection has closed.") }
             let apps = try gate.start(session: session, client: client, apps: arguments.raw["apps"] as? [String] ?? [], reason: try arguments.string("reason"))
             return textContent(["allowed_apps": apps.map(\.title).sorted(), "tools": screen.tools().map(\.name) + ["screen_control_stop"],
-                                "note": "Call screen_control_stop when you are done. The user can end this at any time."] as JSON)
+                                "note": "Call screen_control_stop when you are done, unless another agent on this connection still needs it. The user can end this at any time."] as JSON)
         }
     }
 
     private func stopTool(_ session: String) -> Tool {
-        Tool(name: "screen_control_stop", description: "Give screen control back, along with any turns you hold. Call it as soon as you no longer need to operate app windows.",
+        Tool(name: "screen_control_stop", description: "Give screen control back, along with any turns you hold. Call it as soon as neither you nor another agent on this connection, such as a subagent, needs to operate app windows. You can start again later without a new question.",
              schema: Schema.object([:]), readOnly: false) { [gate] _ in
             gate.end(session: session)
             return textContent("Screen control has ended.")

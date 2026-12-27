@@ -6,8 +6,8 @@ Permissions are decided in [permissions.md](permissions.md).
 ## Two ways to work in a window
 1. **Recommended: the agent's own computer use, with turns.** The agent calls `turn_take`, works with its own tools, then
    calls `turn_release`. Needs no permission for Kurbel. Turns are an agreement between agents: they cannot stop one that does not ask.
-2. **Optional and experimental: chosen apps.** The `screen_*` tools, for apps the user picked one by one in macOS. Nobody has yet
-   seen macOS deliver this input to another app.
+2. **Optional: chosen apps.** The `screen_*` tools, for apps the user picked one by one in macOS. They work through menus, buttons,
+   lists and text fields. Simulated clicks, keys and drags are a last resort that Final Cut Pro ignores.
 
 ## How it works
 | Part | Job |
@@ -20,6 +20,7 @@ Permissions are decided in [permissions.md](permissions.md).
 - Actions in one app never overlap. Different apps run in parallel. The agent served least recently goes first.
 - Coordinates belong to the agent's latest picture. They are refused once another agent changed the window, or the spot looks different.
 - Refs are checked again before use and must still name the same thing.
+- Pictures need Screen Recording, which is optional. Without it, agents get the element list and use refs; coordinates are refused, and effects are reported as unknown.
 - Password fields, quitting apps, and apps the user did not choose are refused.
 - An interrupted drag goes back to its start and lets go there.
 - An answer reports the effect that was seen. That a call returned proves nothing.
@@ -39,11 +40,20 @@ The connection exists only in development builds, and each side checks the other
 - Stop All, disconnecting, and ending access halfway through a drag put the clip back and leave no button pressed.
 
 **This does not prove:**
-- That macOS delivers Kurbel's events to another app, or accepts element presses there. This is the open question for chosen apps.
-- That Final Cut Pro, Motion or any other real app reacts as the test app does.
-- Kurbel's own window capture, since the test app draws its own picture.
-- Reading elements through macOS, since the test app describes its own.
+- That a real app reacts as the test app does. Final Cut Pro doesn't: see below.
 - Scrolling through the event queue, since a wheel event has to be handed to the view directly.
+
+## Tried in Final Cut Pro 13.0.1, macOS 27.4, 27 December 2026
+| Works | Ignored by the app |
+|---|---|
+| Pictures of the window, also on another desktop | Clicks as events, in front or behind |
+| The list of elements, once the window was on the current desktop | Keys as events |
+| Menus: listing and choosing commands | |
+| Pressing buttons and disclosure triangles, choosing from pop-up menus | |
+| Selecting rows, opening projects, Return as a dialog's own button | Buttons in save panels, which belong to another process |
+
+So `Direct.swift` comes first: it selects rows, opens items, scrolls by scroll bar, turns shortcuts into menu commands, and
+presses a dialog's own buttons for Return and Escape.
 
 ## Found on the way
 - **Drag and drop between views or apps does not work with events sent to one app.** The system runs such drags with the real cursor:

@@ -142,3 +142,7 @@ private let newText = """
     #expect(Compressor.status(movie) == ("Successful", 9))
     #expect(Compressor.wait(movie, seconds: 0)["status"] as? String == "Rendering", "nine bytes are not a movie")
 }
+
+@Test func testsLeaveTheUsersLogAlone() {
+    #expect(!Log.url.path.contains("/Library/Logs/"))
+}

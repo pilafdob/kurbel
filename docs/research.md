@@ -13,8 +13,17 @@ this Mac. "Reported" comes from the web and has not been checked here.
   its log (we turn those into warnings), transitions without enough footage as "unexpected value" (we check first).
 - AppleScript is read-only. No way to render a timeline without the app was found: Compressor's command line rejects
   .fcpxml and .fcpxmld (tested).
-- Leads for rendering: a custom share destination, which still needs someone to choose File > Share.
+- Rendering works through File > Share with Kurbel as a custom share destination (`fcp_share`, tested 27 December 2026):
   https://developer.apple.com/documentation/professional-video-applications/receiving-media-and-data-through-a-custom-share-destination.md
+
+### Exporting with File > Share (tested)
+- The Share menu is off while another app is in front, or while a library and not a project is chosen.
+- A `.fcpxdest` file is a keyed archive of one destination; opening it adds it, named after the file. Kurbel makes its own from
+  `DefaultDestinations.plist` in the app. The receiving app is named by its path. It must have `com.apple.proapps.MediaAssetProtocol` in Info.plist.
+- Even then Final Cut Pro shows a save panel, until the app is chosen again under Action in the export window. `fcp_share` does that each time.
+- The save panel is drawn by another process, so its buttons can't be reached with access to Final Cut Pro alone.
+- Then Final Cut Pro sends `make` and `get location info`, and writes the movie. Its closing `open` event was not seen, so the file is watched instead.
+- Pitfall: the Apple menu's recent items can hold an entry with the same name as the destination.
 
 ### What FCPXML needs (tested by importing and exporting again)
 - Effect uids: Motion templates are `.../` plus the path below `METemplates`, `PETemplates` or `Templates` in the app;
@@ -43,9 +52,14 @@ The test, for repeating it. Handing a file to the open app (`fcp_import` with `o
    Expected: refused, because the library is open (this checks the `lsof` route).
 3. The same with `user_asked: true`. Expected: the new project appears beside the old one, without a dialog.
 
+### Pictures and titles in an export (measured on 27 December 2026)
+- `adjust-conform` is kept in the library but not drawn: fill and none look like fit, with fcptool and with the app's own import. Kurbel writes a scale instead.
+- Title points count for a frame of 1080 lines and grow with the frame height. Basic Title has the baseline of its first line in the middle and never wraps.
+- Drafts and exported frames of a test chart, with both of these, looked the same side by side.
+
 ### What the drafts of `preview_frames` prove
 The live check compares drafts of a timeline that Final Cut Pro stored with the source footage, so times, speed and
-position are right as we understand FCPXML. Nobody has compared one with Final Cut Pro's own picture.
+position are right as we understand FCPXML. Size, position and titles were compared with an export, see above; colours and effects were not.
 
 ## Motion
 - No scripting. Documents are XML ("OZML"). Editing existing values and rendering works (tested); apart from a 2010

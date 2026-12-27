@@ -55,16 +55,21 @@ final class MacScreen: Screen {
 
     func capture(_ window: Window, scale: CGFloat, area: CGRect?) throws -> CGImage {
         guard CGPreflightScreenCaptureAccess() else {
-            throw BridgeError("Kurbel has no Screen Recording permission, so it cannot see windows. The user can allow it in System Settings > Privacy & Security.")
+            throw BridgeError("Kurbel has no Screen Recording permission, so there are no pictures of windows. That permission is optional: work with the element list and refs. The user can allow it in Kurbel's Settings > Apps.")
         }
         captures.wait(); defer { captures.signal() }
         let filter = SCContentFilter(desktopIndependentWindow: try shareable(window.id))
-        let settings = SCStreamConfiguration(), source = area ?? CGRect(origin: .zero, size: window.frame.size)
-        settings.width = max(1, Int((source.width * scale).rounded())); settings.height = max(1, Int((source.height * scale).rounded()))
-        if area != nil { settings.sourceRect = source }
+        // A part is cut out afterwards: macOS counts sourceRect from the top of the screen, not of the window.
+        let settings = SCStreamConfiguration(), scale = area == nil ? scale : min(scale, 6000 / max(window.frame.width, window.frame.height))
+        settings.width = max(1, Int((window.frame.width * scale).rounded())); settings.height = max(1, Int((window.frame.height * scale).rounded()))
         settings.showsCursor = false
         settings.ignoreShadowsSingleWindow = true
-        do { return try waitFor { try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: settings) } } catch {
+        do {
+            let whole = try waitFor { try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: settings) }
+            guard let area else { return whole }
+            guard let part = whole.cropping(to: CGRect(x: area.minX * scale, y: area.minY * scale, width: area.width * scale, height: area.height * scale)) else { throw BridgeError("the part is empty") }
+            return part
+        } catch {
             _ = lock.withLock { known.removeValue(forKey: window.id) }
             throw BridgeError("Could not capture window \(window.id): \(error)")
         }

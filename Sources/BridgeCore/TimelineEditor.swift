@@ -405,7 +405,8 @@ final class TimelineEditor {
         let chosen = try clips(edit), name = try edit.string("name"), items = TimelineDocument.items(timeline.spine)
         let places = chosen.compactMap { clip in items.firstIndex { $0 === clip } }.sorted()
         guard places.count == chosen.count, let first = places.first, let last = places.last, !items[first...last].contains(where: { item in item.tag != "transition" && !chosen.contains { $0 === item } }) else {
-            throw BridgeError("Give neighbouring clips of the main story.")
+            let outside = chosen.filter { clip in !items.contains { $0 === clip } }.map(title)
+            throw BridgeError(outside.isEmpty ? "Give clips of the main story that follow each other without a gap in the list." : "Give only clips of the main story; what is connected to them comes along by itself. Not in the main story: \(outside.joined(separator: ", ")).")
         }
         for near in [first - 1, last + 1] where items.indices.contains(near) && items[near].tag == "transition" { drop(items[near]) }
         let id = factory.freshID(), duration = chosen.reduce(Time.zero) { $0 + timeline.duration($1) }

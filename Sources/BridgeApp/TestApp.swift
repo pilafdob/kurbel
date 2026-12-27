@@ -63,6 +63,7 @@ enum TestApp {
         check(gate.isStopped && item("Resume Agents") != nil, "Stop All")
         for pane in SettingsPane.allCases { check(delegate.settings.make().contentViewController != nil, "Settings, \(pane.title)") }
         check(delegate.makeActivity().contentView != nil, "Activity")
+        check(delegate.makeWelcome().contentView != nil && item("Welcome")?.isEnabled == true, "Welcome")
         print("PASS menu, defaults, question without focus or default button, Escape and Stop All, windows")
         exit(0)
     }

@@ -58,14 +58,14 @@ public enum BlenderTools {
         name: "blender_edit",
         description: "Apply an ordered list of typed scene edits (add, set, delete, material, camera, light) to a .blend file and save to a new output file, or apply to the live Blender session (requires permission even for unsaved scenes).",
         schema: object([
-            "path": field("string", "Source .blend file (optional when starting from an empty scene or editing live)"),
+            "path": field("string", "Source .blend file. Without it a new scene starts with only a Camera and a Light"),
             "output": field("string", "New .blend output path (required for headless mode; existing files are never overwritten)"),
             "live": field("boolean", "Set true to apply to the connected live Blender session instead of headless mode"),
             "user_document": field("boolean", "Set true only after user approval for this live scene, including unsaved work"),
             "steps": array(object([
                 "do": field("string", "add, set, delete, material, camera, or light"),
                 "object": field("string", "Target object name"),
-                "type": field("string", "Primitive or light type, e.g. cube, sphere, cylinder, plane, point, sun, area"),
+                "type": field("string", "For add: cube, sphere, cylinder, plane, cone, torus, camera, point, sun, spot or area"),
                 "name": field("string", "Name for a new object or material"),
                 "properties": field("object", "Typed properties: location [x,y,z], rotation [x,y,z], scale [x,y,z], color [r,g,b,a], metallic, roughness, energy"),
             ], required: ["do"]), "Ordered edit steps"),

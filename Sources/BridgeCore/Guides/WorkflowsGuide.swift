@@ -52,7 +52,7 @@ extension AppGuides {
 
                 3. Layer 3 — App windows (only when Layer 1 and Layer 2 cannot do the job):
                    - **Your own computer use first**, if you have one: call `turn_take`, act, then `turn_release`. This needs nothing extra from the user in Kurbel.
-                   - **Kurbel's own screen control is experimental.** It is proven inside Kurbel's test app only, not in other apps. Check every effect.
+                   - **Kurbel's own screen control** works through menus, buttons, lists and text fields, tested in Final Cut Pro. Simulated clicks, keys and drags are ignored there. Check every effect.
                    - If you use it, request access with `screen_control_start(apps, reason)` for only the specific app(s) needed (none are enabled by default).
                    - Tools once approved: `screen_apps`, `screen_look`, `screen_find`, `screen_wait`, `screen_menus`, `screen_click`, `screen_drag`, `screen_scroll`, `screen_type`, `screen_key`, `screen_menu`, `screen_arrange`, `screen_batch`, and `screen_control_stop`.
                    - Multi-agent turn coordination (always available, no permission required): `turn_take`, `turn_extend`, `turn_release`, `turn_list`. Call `turn_take` before acting in an app window with your own computer use or long sequences, and `turn_release` as soon as you finish.
@@ -71,7 +71,7 @@ extension AppGuides {
                 ### Animated Slide Overlay Pipeline (Keynote -> Final Cut Pro)
                 1. Confirm Keynote slide backgrounds are set to **No Fill** (including the slide layout) for transparency.
                 2. Use Magic Move or Build In/Out animations in Keynote (via Apple's Keynote MCP server or the user).
-                3. Export via `keynote_export` with `format: "mov"`, `options: {"movie_format": "format1080p", "movie_codec": "AppleProRes4444", "movie_framerate": "FPS30"}` — or export `format: "png"` with `all_stages: true` into an extensionless new folder.
+                3. For a transparent movie the user exports ProRes 4444 with **File > Export To > Movie** in Keynote; `keynote_export` writes H.264 without transparency. Or export `format: "png"` with `all_stages: true` into an extensionless new folder.
                 4. Check frames with `preview_frames`, then place into a Final Cut Pro timeline via `fcp_build_timeline`.
 
                 ### Music & Video Assembly Pipeline (Logic Pro -> Final Cut Pro)

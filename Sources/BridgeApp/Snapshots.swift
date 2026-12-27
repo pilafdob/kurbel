@@ -30,6 +30,7 @@ enum Snapshots {
             }
             let activity = delegate.makeActivity()
             save(activity, look, folder, "activity-\(name)")
+            save(delegate.makeWelcome(isInstalled: true), look, folder, "welcome-\(name)")
             save(delegate.approval.makePanel(request, delay: 0), look, folder, "approval-\(name)")
         }
         // Increased contrast is a setting of the whole Mac, so only the contents are drawn with it, without title bars.
@@ -44,8 +45,12 @@ enum Snapshots {
             contents(ActivityView(model: model).frame(width: 760, height: 460), "activity")
             contents(ApprovalView(request: request, readiness: .init(after: 0)) { _ in }, "approval")
         }
+        let fresh = AppDelegate(store: MemoryStore())
+        fresh.model.skill = MainActor.assumeIsolated { ClaudeSkill(showing: .none) }
+        save(fresh.makeWelcome(isInstalled: false), .aqua, folder, "welcome-new-light")
         let empty = AppDelegate(store: MemoryStore()).makeActivity()
         save(empty, .aqua, folder, "activity-empty-light")
+        saveBorders(folder)
         saveIcons(folder)
         exit(0)
     }
@@ -63,6 +68,28 @@ enum Snapshots {
 
     private static func write(_ bitmap: NSBitmapImageRep, _ folder: URL, _ name: String) {
         try? bitmap.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent("\(name).png"))
+    }
+
+    /// The pink border around a free window and around a maximised one, on a made-up screen of 700 by 420 points.
+    private static func saveBorders(_ folder: URL) {
+        let screen = NSRect(x: 0, y: 0, width: 700, height: 420), usable = NSRect(x: 0, y: 40, width: 700, height: 355), scale: CGFloat = 2, margin: CGFloat = 44
+        for (name, box) in [("free", NSRect(x: 90, y: 90, width: 520, height: 260)), ("maximised", usable), ("left-half", NSRect(x: 0, y: 40, width: 350, height: 355))] {
+            let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(screen.width * scale), pixelsHigh: Int(screen.height * scale), bitsPerSample: 8, samplesPerPixel: 4,
+                                          hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            guard let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext else { return }
+            context.scaleBy(x: scale, y: scale)
+            context.setFillColor(CGColor(srgbRed: 0.35, green: 0.45, blue: 0.5, alpha: 1)); context.fill(screen)
+            context.setFillColor(CGColor(gray: 0.13, alpha: 1))
+            context.addPath(CGPath(roundedRect: box, cornerWidth: 12, cornerHeight: 12, transform: nil)); context.fillPath()
+            let border = FrameWindow()
+            context.saveGState()
+            context.translateBy(x: box.minX - margin, y: box.minY - margin)
+            border.layerForSnapshot(window: box.size, screen: usable.offsetBy(dx: -box.minX, dy: -box.minY), scale: scale)?.render(in: context)
+            context.restoreGState()
+            // The menu bar lies above everything.
+            context.setFillColor(CGColor(gray: 0.9, alpha: 1)); context.fill(CGRect(x: 0, y: usable.maxY, width: screen.width, height: screen.maxY - usable.maxY))
+            write(bitmap, folder, "border-\(name)")
+        }
     }
 
     /// Every menu bar state at 1x and 2x, light and dark, enlarged; and the app icon at every size.

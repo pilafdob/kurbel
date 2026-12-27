@@ -20,7 +20,7 @@ extension CraftLibrary {
 
             ### UI Safe Zones (on 1080 × 1920)
             - **Top margin**: keep clear of top **14%** (~220–269 px) — camera/back/title UI.
-            - **Bottom margin**: keep clear of bottom **35%** (~450–672 px) — handle, caption, audio ticker, nav bar.
+            - **Bottom margin**: keep clear of bottom **35%** (~670 px) — handle, caption, audio ticker, nav bar.
             - **Side margins**: keep clear of outer **6%** (~65 px) on left and right — Like/Comment/Share/Save buttons on right.
             - **Effective Visual Safe Center**: roughly **950 × 979 px** centered vertically above the bottom caption zone.
 

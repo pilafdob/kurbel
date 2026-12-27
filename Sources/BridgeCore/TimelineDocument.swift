@@ -229,7 +229,7 @@ final class TimelineDocument {
             guard let adjust = item.first(tag) else { continue }
             if let value = adjust.value(attribute) { out[key] = value }
             for part in adjust.elements(forName: "param") where part.value("name") == attribute {
-                if part.first("keyframeAnimation") != nil { out[key] = "animated" }
+                if let keys = part.first("keyframeAnimation")?.elements(forName: "keyframe") { out[key] = "animated " + keys.compactMap { $0.value("value") }.joined(separator: " > ") }
                 if let fade = part.first("fadeIn")?.time("duration") { out["fade_in"] = fade.shown }
                 if let fade = part.first("fadeOut")?.time("duration") { out["fade_out"] = fade.shown }
             }
@@ -239,6 +239,10 @@ final class TimelineDocument {
         if !effects.isEmpty { out["effects"] = effects }
         if let role = item.value("role") ?? item.value("videoRole") { out["role"] = role }
         if let role = item.value("audioRole"), role != "dialogue" { out["audio_role"] = role }
+        if item.tag == "title", let style = item.elements(forName: "text-style-def").first?.first("text-style") {
+            if let size = style.value("fontSize").flatMap(Double.init) { out["size"] = size }
+            if let font = style.value("font") { out["font"] = [font, style.value("fontFace") ?? ""].filter { !$0.isEmpty }.joined(separator: " ") }
+        }
         let markers = item.elements.filter { ["marker", "chapter-marker"].contains($0.tag) }.map { marker -> JSON in
             ["at": (start + (marker.time("start") ?? .zero) - local).shown, "text": marker.value("value") ?? "",
              "kind": marker.tag == "chapter-marker" ? "chapter" : marker.value("completed") == nil ? "marker" : "to-do"]
@@ -253,7 +257,13 @@ final class TimelineDocument {
 extension TimelineDocument {
     private func effectName(_ filter: XMLElement) -> String {
         let name = filter.value("name") ?? resource(filter)?.value("name") ?? "effect"
-        return filter.value("enabled") == "0" ? name + " (off)" : name
+        // Values such as "Color Adjustments (Exposure 22)". A library lists every parameter, so zeros and inner ones are left out.
+        let set = filter.elements(forName: "param").compactMap { part -> String? in
+            guard let title = part.value("name"), title.first?.isUppercase == true, !["Control Range", "Mix"].contains(title) else { return nil }
+            if let value = part.value("value"), value.count < 30, value.contains(where: { "123456789".contains($0) }) { return "\(title) \(value)" }
+            return part.first("keyframeAnimation") == nil ? nil : "\(title) animated"
+        }
+        return name + (set.isEmpty ? "" : " (\(set.joined(separator: ", ")))") + (filter.value("enabled") == "0" ? " (off)" : "")
     }
 }
 

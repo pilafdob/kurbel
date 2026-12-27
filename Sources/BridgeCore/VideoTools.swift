@@ -20,23 +20,37 @@ public enum VideoTools {
             "final_cut_library_tools": (try? FinalCut.toolPath()) != nil,
             "motion_editing": true,
             "rendering": (try? RenderSetting.make("h264", bytesPerSecond: 1)) != nil,
-            "final_cut_timeline_rendering": false,
+            "final_cut_timeline_rendering": "fcp_share, after screen_control_start for Final Cut Pro",
         ]])
     }
 
-    static let mediaProbe: Tool = Tool(name: "media_probe", description: "Duration, size, frame rate and audio of a movie, sound or image file.",
-         schema: object(["path": field("string", "Absolute path")], required: ["path"]), readOnly: true) { args in
-        text(try MediaInfo.probe(try Paths.existing(try args.string("path"))).json)
+    static let mediaProbe: Tool = Tool(name: "media_probe", description: "Duration, size, frame rate and audio of a movie, sound or image file. With loudness, also how loud it is; online platforms usually aim at about -14 LUFS with peaks below -1 dB. With silences, where the sound is quiet: the places to cut speech.",
+         schema: object(["path": field("string", "Absolute path"), "loudness": field("boolean", "Also measure integrated loudness and peak"), "silences": field("boolean", "Also list quiet stretches of 0.3 s and more, as [from, to] in seconds"),
+                         "from": field("number", "Listen only from this second"), "to": field("number", "Listen only up to this second")], required: ["path"]), readOnly: true) { args in
+        let url = try Paths.existing(try args.string("path"))
+        var report = try MediaInfo.probe(url).json
+        let loudness = args.raw["loudness"] as? Bool == true, silences = args.raw["silences"] as? Bool == true
+        if loudness || silences {
+            let measured = try Loudness.measure(url, from: args.optionalDouble("from") ?? 0, to: args.optionalDouble("to"))
+            func short(_ value: Double, _ digits: Int = 1) -> Any { NSDecimalNumber(string: String(format: "%.\(digits)f", value)) }
+            if loudness {
+                report["loudness_lufs"] = measured.integrated.map { short($0) } ?? "silent or shorter than 0.4 s"
+                report["peak_db"] = short(measured.peak)
+            }
+            if silences { report["silences"] = measured.quiet.map { [short($0.from, 2), short($0.to, 2)] }; report["silence_below_db"] = short(measured.limit) }
+        }
+        return text(report)
     }
 
     private static let place: JSON = [
         "path": field("string", "Movie, image or sound"), "in": field("number", "Where to start inside the file, default 0"),
-        "duration": field("number", "Defaults to the rest of the file; required for images and titles"),
+        "duration": field("number", "Seconds of the file to use, before any speed change. Defaults to the rest; required for images and titles"),
     ]
     private static let words: JSON = [
-        "font": field("string", "Font family"), "face": field("string", "Such as Bold"), "size": field("number", "Points; 96 is a large title"), "color": field("string", "Such as #FFFFFF"),
+        "font": field("string", "Font family"), "face": field("string", "Such as Bold"), "size": field("number", "Points in a frame of 1080 lines, where 96 is large. They grow with the frame height: in 1080 x 1920 use 40 to 70"), "color": field("string", "Such as #FFFFFF"),
         "template_uid": field("string", "Title template from fcp_effects instead of Basic Title"),
     ]
+    private static let framing: JSON = ["fit", "scale", "position"].reduce(into: [:]) { $0[$1] = Look.schema[$1] }
     private static func with(_ parts: JSON...) -> JSON { parts.reduce(into: [:]) { $0.merge($1) { $1 } } }
 
     /// A shorter schema than the editor's: it names the usual fields and points to fcp_timeline_edit for the rest.
@@ -51,9 +65,9 @@ public enum VideoTools {
          schema: object([
             "name": field("string", "Project name"), "event": field("string", "Event name, defaults to the project name"),
             "width": field("number", "Default 1920"), "height": field("number", "Default 1080. Use 1080 x 1920 for vertical video"), "fps": field("number", "Default 30"),
-            "clips": array(clip(with(place, ["volume_db": field("number", "0 leaves the volume unchanged")]), required: []), "Main story, in order"),
+            "clips": array(clip(with(place, ["volume_db": field("number", "0 leaves the volume unchanged")], framing), required: []), "Main story, in order. Also speed, crop, effects, keyframes and the other look fields of fcp_timeline_edit"),
             "titles": array(clip(with(["text": field("string", "Title text, or a list for templates with several lines"), "at": field("number", "Timeline time"), "duration": field("number", "Length")], words), required: ["text", "at", "duration"]), "Titles over the video"),
-            "connected": array(clip(with(place, ["at": field("number", "Timeline time"), "muted": field("boolean", "Picture only")]), required: ["path", "at"]), "B-roll and overlays above the main story"),
+            "connected": array(clip(with(place, ["at": field("number", "Timeline time"), "muted": field("boolean", "Picture only")], framing), required: ["path", "at"]), "B-roll and overlays above the main story"),
             "audio": array(clip(with(place, ["at": field("number", "Timeline time, default 0"), "volume_db": field("number", "Music under speech is often around -18")]), required: ["path"]), "Music and sound effects, by default until the end of the timeline"),
             "captions": array(object(["text": field("string", ""), "at": field("number", ""), "duration": field("number", ""), "language": field("string", "Default en")], required: ["text", "at", "duration"]), "Closed captions"),
             "transitions": array(object(["after_clip": field("integer", "Clip number, from 0"), "effect": field("string", "Default Cross Dissolve"), "duration": field("number", "Default 1"), "parameters": field("object", "")], required: ["after_clip"]), "Each needs unused footage on both sides of its cut, half its length"),
@@ -63,13 +77,14 @@ public enum VideoTools {
         let output = try Paths.newFile(try args.string("output"), extensions: ["fcpxml"])
         let library = try args.optionalString("library").map { try Paths.newFile($0, extensions: ["fcpbundle"]) }
         let (xml, summary) = try TimelineBuilder.build(args)
-        return text(try save(Data(xml.utf8), to: output, library: library)) + text(summary)
+        return text(try save(Data(xml.utf8), to: output, library: library, warnings: try TimelineCheck.warnings(xml))) + text(summary)
     }
 
     /// Writes FCPXML and has Final Cut Pro check it, by importing it if a library is wanted.
-    private static func save(_ xml: Data, to output: URL, library: URL?) throws -> JSON {
+    private static func save(_ xml: Data, to output: URL, library: URL?, warnings: [String]) throws -> JSON {
         try xml.write(to: output, options: .withoutOverwriting)
         var report: JSON = ["fcpxml": output.path]
+        if !warnings.isEmpty { report["look_at"] = warnings }
         do {
             if let library {
                 report["import"] = try FinalCut.importNew(output, library: library)
@@ -89,10 +104,10 @@ public enum VideoTools {
     static let fcpTimelineEdit = Tool(name: "fcp_timeline_edit", description: """
         Edit a Final Cut Pro timeline and save the result as a new project; the original stays as it is. Use this instead of dragging clips. Read the timeline first for the clip ids. \
         Edits run in order. Everything not mentioned is preserved. The main story closes up like in Final Cut Pro, and connected clips move with the clip they hang on. Each edit has do, and:
-        trim: clip, in (source seconds) and/or duration. move: clip, after/before (a clip id) for the story, or at (seconds) to connect it there. \
-        delete: clip or clips; leave_gap; keep_connected. split: at, clip. insert: after/before/at, plus path, text or generator. connect: at, plus path, text, caption or generator. \
+        trim: clip, in (source seconds) and/or duration (timeline seconds, after any speed change); a compound takes only duration. move: clip, after/before (a clip id) for the story, or at (seconds) to connect it there. \
+        delete: clip or clips; leave_gap; keep_connected. split: at, clip; new_id names the second half. insert: after/before/at, plus path, text or generator. connect: at, plus path, text, caption or generator. \
         replace: clip, path, in; keeps length and look. change: clip or clips, with text or look fields. transition: after/before a clip, effect, duration, parameters; delete its id to remove it. \
-        marker: at, text, kind. compound: clips, name. New clips can get a new_id for later edits. Insert, connect and replace also take look fields.
+        marker: at, text, kind. compound: neighbouring clips of the main story, name; connected clips come along. New clips can get a new_id for later edits. Insert, connect and replace also take look fields.
         """,
          schema: object([
             "path": field("string", ".fcpbundle, .fcpxml or .fcpxmld"), "project": field("string", "Needed if there are several"),
@@ -112,7 +127,7 @@ public enum VideoTools {
         let editor = TimelineEditor(timeline)
         try editor.apply(edits)
         let xml = FCPXML.data(editor.result(name: args.optionalString("name")), tidy: false)
-        var report = try save(xml, to: output, library: library)
+        var report = try save(xml, to: output, library: library, warnings: TimelineCheck.warnings(try TimelineDocument(try XMLDocument(data: xml))))
         if !editor.notes.isEmpty { report["notes"] = editor.notes }
         return text(report) + text(try TimelineDocument(try FCPXML.load(output)).summary())
     }
@@ -135,7 +150,9 @@ public enum VideoTools {
             let effect = try Effects.find(uid, kinds: Effect.Kind.allCases)
             return text(effect.json.merging(["parameters": try effect.parameters().map(\.json)]) { $1 })
         }
-        let kind = args.optionalString("kind").flatMap(Effect.Kind.init), found = Effects.search(args.optionalString("query"), kind: kind)
+        let kind = args.optionalString("kind").flatMap(Effect.Kind.init), query = args.optionalString("query")
+        // Those for 360° video are useless in an ordinary project.
+        let found = Effects.search(query, kind: kind).filter { !$0.category.contains("360") || query?.contains("360") == true }
         guard !found.isEmpty else { throw BridgeError("Nothing installed matches. Try one word, or leave out the kind.") }
         let shown = found.prefix(Int(args.optionalDouble("limit") ?? 40))
         // One line each: the list is long and mostly names.
@@ -254,6 +271,7 @@ public enum VideoTools {
         } else if let name {
             let installed = try MotionTemplates.install(document, name: name, from: source)
             report["output"] = installed.file.path; report["uid"] = installed.uid
+            report["note"] = "Timelines that use it need this file. Tell the user to take it along when the library moves to another Mac."
         }
         if !copies.isEmpty { report["copies"] = copies }
         return text(report)

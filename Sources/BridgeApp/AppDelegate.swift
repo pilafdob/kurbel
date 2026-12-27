@@ -4,13 +4,14 @@ import BridgeHost
 import StudioKit
 import SwiftUI
 
-/// Owns the host and the windows. Nothing opens and nothing is asked at launch.
+/// Owns the host and the windows. Only the very first launch opens one, and nothing is asked at launch.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model: AppModel
     private(set) lazy var approval = ApprovalPanel(model: model)
     private(set) lazy var settings = SettingsWindow(model: model)
     private(set) lazy var status = StatusMenu(model: model) { [weak self] in self?.approval.focus() }
     private(set) var activity: NSWindow?
+    private(set) var welcome: NSWindow?
     private lazy var border = ControlBorder(model: model)
 
     init(store: PolicyStore = KeychainStore(service: Bundle.main.bundleIdentifier ?? Product.command)) {
@@ -19,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
         model.showSettings = { [weak self] in self?.settings.show($0) }
         model.showActivity = { [weak self] in self?.showActivity() }
+        model.showWelcome = { [weak self] in self?.showWelcome() }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -40,14 +42,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.refresh()
         Log.write("app started")
         lookForUpdates()
+        receiveMovies()
+        // An agent may have started the app; then someone has set it up already, and a window would only be in the way.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self, !UserDefaults.standard.bool(forKey: WelcomeView.seen), model.host.agents.isEmpty else { return }
+            showWelcome()
+        }
+    }
+
+    func showWelcome() {
+        UserDefaults.standard.set(true, forKey: WelcomeView.seen)
+        let window = welcome ?? makeWelcome()
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func makeWelcome(isInstalled: Bool = OwnCopy.isInstalled) -> NSWindow {
+        let content = NSHostingController(rootView: WelcomeView(model: model, isInstalled: isInstalled) { [weak self] in self?.welcome?.close() })
+        content.sizingOptions = .preferredContentSize
+        let window = NSWindow(contentViewController: content)
+        window.title = "Welcome to \(Product.name)"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        welcome = window
+        return window
+    }
+
+    /// Final Cut Pro talks to a share destination in Apple events. See ShareDesk.
+    private func receiveMovies() {
+        for (kind, id) in [("core", "crel"), ("core", "getd"), ("aevt", "odoc")] {
+            func code(_ text: String) -> FourCharCode { text.utf8.reduce(0) { $0 << 8 + FourCharCode($1) } }
+            NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(answer(_:reply:)), forEventClass: code(kind), andEventID: code(id))
+        }
+    }
+
+    @objc private func answer(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        guard reply.descriptorType != FourCharCode(0x6E756C6C) else { _ = ShareDesk.shared.answer(event); return }
+        if let answer = ShareDesk.shared.answer(event) { reply.setParam(answer, forKeyword: FourCharCode(0x2D2D2D2D)) } else {
+            // errAENoSuchObject. What was asked goes to the log, because Apple's pages leave some of it open.
+            reply.setParam(.init(int32: -1728), forKeyword: FourCharCode(0x6572726E))
+            Log.write("share: no answer to \(event)")
+        }
     }
 
     /// Says how the last update went, then looks for the next one now and every hour. The updater itself keeps to once a day.
     @MainActor private func lookForUpdates() {
         let updater = model.updater
         updater.isBusy = { [weak model] in model?.isWorking ?? false }
-        if let done = updater.finishedUpdate(), !done.worked {
-            model.note(Problem(id: "update", title: "The update to \(done.version) didn't work", reason: "You still have version \(Server.version). Details are in update.log, next to the log.", fix: .dismiss))
+        if let done = updater.finishedUpdate() {
+            if !done.worked {
+                model.note(Problem(id: "update", title: "The update to \(done.version) didn't work", reason: "You still have version \(Server.version). Details are in update.log, next to the log.", fix: .dismiss))
+            } else if OwnCopy.isFromDownload, !model.gate.policy.controlOn.isEmpty {
+                model.note(Problem(id: "again", title: "Allow your apps again", reason: "To macOS, version \(done.version) is a new app, so it forgot which apps \(Product.name) may control. Background work isn't affected.", fix: .appSettings))
+            }
         }
         Task { @MainActor [model] in
             await model.skill.look()

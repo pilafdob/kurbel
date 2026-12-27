@@ -3,7 +3,7 @@ import CoreMIDI
 import Foundation
 
 /// A virtual Mackie Control. Logic Pro treats it as a hardware mixer: it reports the transport and eight channels, and
-/// obeys the buttons and faders. The user adds it once in Logic Pro; see docs/studio-apps.md.
+/// obeys the buttons and faders. The user adds it once in Logic Pro; `Mixer` says how when it is missing.
 final class ControlSurface {
     static let portName = "Kurbel Control"
     static let shared = ControlSurface()

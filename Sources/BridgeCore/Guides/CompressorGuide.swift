@@ -89,7 +89,7 @@ extension AppGuides {
                 - **Output directory sandbox**: Compressor's CLI only writes inside `~/Movies` or `~/Desktop`. Paths under `/tmp` or project folders are refused.
                 - **Compressor.app must be closed**: Compressor refuses CLI jobs while the GUI app is open (`"Application and Command line at the same time"`). Ask the user to quit Compressor first.
                 - **One render at a time**: submitting a second render while another is `Rendering` or `Queued` makes Compressor fail. Wait via `render_status` first.
-                - **No Final Cut Pro timelines**: `.fcpxml`, `.fcpxmld`, and `.fcpbundle` are rejected. Use **File > Share** in Final Cut Pro instead.
+                - **No Final Cut Pro timelines**: `.fcpxml`, `.fcpxmld`, and `.fcpbundle` are rejected. Use `fcp_share` instead, which appears after `screen_control_start` for Final Cut Pro.
                 - **No raw Motion templates**: `.moti`, `.moef`, and `.motr` must be saved as `.motn` via `motion_edit` first.
                 - **No `?`, `#`, or `%` in source paths**: Compressor expects an unencoded `file://` URL and parses `?` as options. Copy the source to a plain path first if needed.
                 - **Why Kurbel uses a holder & file-based polling**: Compressor 6.0's background helper quits if no process with Compressor's bundle ID stays alive, and calling Apple's `-monitor` provokes restarts (`"2x job controller down"`). Kurbel keeps a paused anchor process alive and reads progress from `<output>.sb-*` working files.

@@ -72,14 +72,15 @@ public enum ControlTools {
         func tool(_ name: String, _ about: String, _ fields: JSON, _ required: [String], readOnly: Bool, _ run: @escaping (Arguments) throws -> [JSON]) -> Tool {
             Tool(name: "screen_" + name, description: about, schema: Schema.object(fields, required: required), readOnly: readOnly, run: run)
         }
-        // Nobody has yet seen macOS deliver this input to another app (docs/screen-control.md), so no description may promise it.
-        let unproven = " Experimental: macOS or the app may ignore it without an error. Trust only the 'effect' in the answer, and look."
+        // Tested in Final Cut Pro (docs/screen-control.md). Other apps can differ, so every answer reports the effect that was seen.
+        let checked = " Trust only the 'effect' in the answer, and look."
+        let events = " Works in few apps: Final Cut Pro ignores simulated mouse input."
         func action(_ kind: String, _ about: String, _ fields: JSON, _ required: [String]) -> Tool {
-            tool(kind, about + unproven, fields, required, readOnly: false) { try engine.act([(kind, $0)], session: $0.session) }
+            tool(kind, about + checked, fields, required, readOnly: false) { try engine.act([(kind, $0)], session: $0.session) }
         }
         return [
             tool("apps", "Lists the running apps the user chose for you, and their windows. This is an optional extra: if you have your own computer use, prefer that together with turn_take.", [:], [], readOnly: true, engine.list),
-            tool("look", "Shows a window, also when it is behind others: a picture, and its elements with refs. Coordinates in other tools are pixels of this picture. If a tool says that the window changed, look again.",
+            tool("look", "Shows a window, also when it is behind others: a picture, and its elements with refs. Without the optional Screen Recording permission there is no picture; then use refs, as coordinates are refused. Coordinates in other tools are pixels of this picture. If a tool says that the window changed, look again.",
                  ["window": window, "image": Schema.field("boolean", "false for the element list only"), "elements": Schema.field("boolean", "false for the picture only"),
                   "zoom": Schema.array(["type": "number"], "[x, y, width, height]: show only this part, enlarged")], ["window"], readOnly: true, engine.look),
             tool("find", "Finds elements in a window by name, kind or value.", ["window": window, "query": Schema.field("string", "Text to look for")], ["window", "query"], readOnly: true, engine.find),
@@ -87,9 +88,9 @@ public enum ControlTools {
                  ["window": window, "text": Schema.field("string", "Wait for this text"), "text_gone": Schema.field("string", "Wait until this text is gone"),
                   "seconds": Schema.field("number", "At most this long, up to 30 (default 10)")], ["window"], readOnly: true, engine.wait),
             tool("menus", "Lists the menus of an app, or the commands in one.", ["app": app, "path": Schema.array(["type": "string"], "Menu and submenu; leave out for the menu bar")], ["app"], readOnly: true, engine.menus),
-            action("click", "Clicks an element or a point. Refs are more reliable than points.",
+            action("click", "Presses a button, or selects a row or clip. Use refs. Empty canvas, such as a timeline, usually does not react; use menus and the tools named after the app there.",
                    ["window": window, "ref": ref, "at": point("Point"), "button": ["type": "string", "enum": Button.allCases.map(\.rawValue)], "double": Schema.field("boolean", "Double click"), "modifiers": modifiers], ["window"]),
-            action("drag", "Drags within one window, for example a clip along a timeline.",
+            action("drag", "Drags within one window." + events + " To move clips, use fcp_timeline_edit.",
                    ["window": window, "ref": ref, "from": point("Start"), "to_ref": ref, "to": point("End"), "by": Schema.array(["type": "number"], "Distance [x, y] instead of an end"),
                     "via": Schema.array(Schema.array(["type": "number"], "[x, y]"), "Points to pass on the way"), "modifiers": modifiers,
                     "hold_start": Schema.field("number", "Seconds to rest after pressing"), "hold_end": Schema.field("number", "Seconds to rest before letting go"),
@@ -98,10 +99,13 @@ public enum ControlTools {
                    ["window": window, "ref": ref, "at": point("Point"), "down": Schema.field("number", "Negative scrolls up"), "right": Schema.field("number", "Negative scrolls left")], ["window"]),
             action("type", "Types text into an element or at a point; without either, into what you last clicked. Not for passwords.",
                    ["window": window, "text": Schema.field("string", "Text"), "ref": ref, "at": point("Point"), "replace": Schema.field("boolean", "Replace what is there")], ["window", "text"]),
-            action("key", "Presses a key, with modifiers if needed.", ["window": window, "keys": Schema.field("string", "Such as cmd+shift+z, space, return, escape or left")], ["window", "keys"]),
+            action("key", "Runs the menu command with this shortcut, or presses a dialog's default button (return) or cancel button (escape). Other keys may be ignored.", ["window": window, "keys": Schema.field("string", "Such as cmd+shift+z, space, return, escape or left")], ["window", "keys"]),
             action("menu", "Chooses a menu bar command.", ["app": app, "path": Schema.array(["type": "string"], "Such as [\"Edit\", \"Undo\"]")], ["app", "path"]),
             action("arrange", "Moves or resizes a window. Numbers are screen points.",
                    ["window": window, "x": Schema.field("number", "Left"), "y": Schema.field("number", "Top"), "width": Schema.field("number", "Width"), "height": Schema.field("number", "Height")], ["window"]),
+            Tool(name: "fcp_share", description: "Export a finished movie with Final Cut Pro itself, with all effects and titles, as ProRes 422. Final Cut Pro comes to the front for a few seconds. The library has to be open in it, or is opened.",
+                 schema: Schema.object(["library": Schema.field("string", "The .fcpbundle"), "project": Schema.field("string", "Project name, as fcp_timeline_read shows it"), "output": Schema.field("string", "New .mov file"),
+                                        "wait_seconds": Schema.field("number", "Wait this long for the movie, default 20, at most 25")], required: ["library", "project", "output"]), readOnly: false, run: engine.share),
             tool("batch", "Runs up to 20 steps as one unit; no other agent acts through these tools in the same apps in between. Stops at the first step that fails, but a step without effect does not count as failed. Use turn_take for longer work.",
                  ["steps": Schema.array(["type": "object", "properties": ["do": ["type": "string", "enum": Engine.kinds]], "required": ["do"]],
                                         "Each step is {\"do\": \"click\", ...} with the fields of screen_click, screen_drag and so on")], ["steps"], readOnly: false) { args in

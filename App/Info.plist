@@ -6,10 +6,16 @@
 <key>CFBundleExecutable</key><string>Kurbel</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3.1</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Lets the agents you connect work in this app in the background.</string>
+<key>com.apple.proapps.MediaAssetProtocol</key><dict/>
+<key>NSDesktopFolderUsageDescription</key><string>Lets agents read the media and projects you ask them to use.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Lets agents read the media and projects you ask them to use.</string>
+<key>NSDownloadsFolderUsageDescription</key><string>Lets agents read the media and projects you ask them to use.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>Lets agents read the media and projects you ask them to use.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Lets agents read the media and projects you ask them to use.</string>
 </dict></plist>

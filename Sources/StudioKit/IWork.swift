@@ -1,7 +1,7 @@
 import BridgeCore
 import Foundation
 
-/// Keynote, Pages and Numbers. Apple's own MCP server, built into each app, edits documents; see docs/studio-apps.md.
+/// Keynote, Pages and Numbers. Apple's own MCP server, built into each app, edits documents; `iwork_servers` finds it.
 /// What it does not offer is files in other formats, so that is the one thing added here.
 enum IWork {
     struct Kind {
@@ -11,7 +11,7 @@ enum IWork {
     }
 
     static let kinds: [String: Kind] = [
-        "keynote": Kind(app: .keynote, formats: ["png": "slide images", "jpg": "slide images", "tiff": "slide images", "mov": "QuickTime movie", "m4v": "QuickTime movie",
+        "keynote": Kind(app: .keynote, formats: ["png": "slide images", "jpg": "slide images", "tiff": "slide images", "m4v": "QuickTime movie",
                                              "pdf": "PDF", "pptx": "Microsoft PowerPoint"], reads: ["key", "pptx", "ppt"]),
         "pages": Kind(app: .pages, formats: ["pdf": "PDF", "docx": "Microsoft Word", "epub": "EPUB", "txt": "unformatted text", "rtf": "formatted text"], reads: ["pages", "docx", "doc", "txt"]),
         "numbers": Kind(app: .numbers, formats: ["pdf": "PDF", "xlsx": "Microsoft Excel", "csv": "CSV"], reads: ["numbers", "xlsx", "xls", "csv"]),
@@ -34,6 +34,10 @@ enum IWork {
         }
         guard !FileManager.default.fileExists(atPath: output.path) else {
             throw BridgeError("\(output.path) already exists. Choose a new name; existing files are never overwritten.")
+        }
+        // Tested with Keynote 16.0: its scripting refuses .mov files, and writes H.264 whatever codec it is asked for.
+        if let codec = options["movie_codec"] as? String, codec != "h264" {
+            throw BridgeError("Keynote's scripting can only write H.264 movies; asked for \(codec), it would write H.264 without saying so. For ProRes or transparency the user can choose File > Export To > Movie in Keynote. Leave movie_codec out for an H.264 .m4v.")
         }
         var properties = options
         if isFolder { properties["image_format"] = ["png": "PNG", "jpg": "JPEG", "tiff": "TIFF"][format] }
@@ -84,7 +88,16 @@ enum IWork {
                 throw BridgeError("\(app.name) reported success but wrote nothing to \(output.path).")
             }
             var report: JSON = ["status": "done", "output": output.path]
-            if isFolder.boolValue { report["files"] = try FileManager.default.contentsOfDirectory(atPath: output.path).sorted() }
+            if isFolder.boolValue {
+                let files = try FileManager.default.contentsOfDirectory(atPath: output.path).sorted()
+                report["files"] = files
+                // Keynote draws them in the size of the presentation, which can be small.
+                if let first = files.first, let image = try? MediaInfo.probe(output.appendingPathComponent(first)) {
+                    let width = image.width, height = image.height
+                    report["size"] = "\(width)x\(height)"
+                    if width < 1920 { report["note"] = "These pictures have the size of the slides, too small for a sharp 1080p video. An m4v with movie_format format1080p is sharper." }
+                }
+            }
             return report
         }
     }

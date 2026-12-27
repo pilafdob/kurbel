@@ -2,7 +2,7 @@ import BridgeCore
 import Foundation
 
 /// Decides which agent may operate which apps. Every approval comes from `answer`, which only the app's own window calls,
-/// or from an earlier "Always Allow" for the same client.
+/// or from an earlier answer for the same client: until its program quits, or for good after "Always Allow".
 public final class Gate {
     public enum Answer { case deny, allow, always }
 
@@ -36,6 +36,11 @@ public final class Gate {
     private let lock = NSRecursiveLock()
     private var current: Policy
     private var grants: [String: Set<CreatorApp>] = [:]
+    /// What the user allowed until the agent's program quits: a client includes the run of its program. Only in memory, so it
+    /// also ends when this app does.
+    private var allowed: [Client: Set<CreatorApp>] = [:]
+    /// The client behind each session with a grant, so taking control away reaches all of its connections.
+    private var clients: [String: Client] = [:]
     private var waiting: [Waiting] = []
     private var refusals: [String: Date] = [:]
     private var stopped = false
@@ -66,9 +71,14 @@ public final class Gate {
             let apps = try resolve(names)
             let missing = apps.subtracting(grants[session] ?? [])
             if missing.isEmpty { return nil }
+            if missing.isSubset(of: allowed[client] ?? []) {
+                Log.write("gate: [\(session.prefix(8))] \(missing.titles) allowed earlier in this run of \(client.displayName)")
+                grant(session, missing, client)
+                return nil
+            }
             if current.remembers(client, missing) {
                 Log.write("gate: [\(session.prefix(8))] \(missing.titles) allowed, remembered for \(client.displayName)")
-                grant(session, missing)
+                grant(session, missing, client)
                 return nil
             }
             guard !waiting.contains(where: { $0.request.session == session }) else {
@@ -136,14 +146,21 @@ public final class Gate {
         case .deny:
             refusals = refusals.filter { Date().timeIntervalSince($0.value) < pause }
             refusals[request.client.origin] = Date()
+            allowed = allowed.filter { $0.key.origin != request.client.origin }
         case .allow, .always:
             // An app may have been turned off while the question was open.
-            grant(request.session, request.apps.filter(current.allowsControl))
+            let apps = request.apps.filter(current.allowsControl)
+            grant(request.session, apps, request.client)
             if answer == .always, let identity = request.client.identity {
+                // Settings lists this one, and taking it back there must be enough.
+                allowed[request.client]?.subtract(apps)
                 try? change {
                     $0.approvals.append(.init(client: identity, clientTitle: "\(request.client.displayName) (\(request.client.name))",
                                               apps: Set(request.apps.map(\.rawValue)), date: Date()))
                 }
+            } else if request.client.usesOurTool {
+                // What a connection that skips our tool says about itself is worth nothing, so nothing is kept for it.
+                allowed[request.client, default: []].formUnion(apps)
             }
         }
         entry.done.signal()
@@ -160,16 +177,31 @@ public final class Gate {
         return apps(for: session).contains(app)
     }
 
-    /// Gives screen control back, or cancels the question. Also called when an agent disconnects.
-    public func end(session: String) {
+    /// Gives screen control back, or cancels the question. The user's approval stays, so the agent can come back without asking.
+    /// Also called when an agent disconnects.
+    public func end(session: String) { end(session, forget: nil) }
+
+    /// The user takes screen control away. Every connection of that program loses it and has to ask again.
+    public func revoke(session: String, client: Client) { end(session, forget: client) }
+
+    private func end(_ session: String, forget client: Client?) {
         locked {
+            if let client {
+                allowed[client] = nil
+                for (other, its) in clients where its == client && other != session {
+                    clients[other] = nil
+                    if grants.removeValue(forKey: other) != nil { onGrant?(other, []) }
+                }
+            }
+            clients[session] = nil
             for entry in waiting where entry.request.session == session && entry.outcome == nil { entry.outcome = .gone; entry.done.signal() }
             if grants.removeValue(forKey: session) != nil { onGrant?(session, []) }
         }
         onChange?()
     }
 
-    private func grant(_ session: String, _ apps: Set<CreatorApp>) {
+    private func grant(_ session: String, _ apps: Set<CreatorApp>, _ client: Client) {
+        clients[session] = client
         grants[session, default: []].formUnion(apps)
         onGrant?(session, grants[session]!)
     }
@@ -186,6 +218,7 @@ public final class Gate {
             for entry in waiting where entry.outcome == nil { entry.outcome = .stopped; entry.done.signal() }
             let sessions = Array(grants.keys)
             grants = [:]
+            allowed = [:]
             for session in sessions { onGrant?(session, []) }
         }
         Log.write("gate: stopped by the user")
@@ -210,6 +243,8 @@ public final class Gate {
     public func change(_ edit: (inout Policy) -> Void) throws {
         lock.lock(); defer { lock.unlock(); onChange?() }
         edit(&current)
+        // Turning an app off and on again asks again.
+        allowed = allowed.mapValues { $0.filter(current.allowsControl) }.filter { !$0.value.isEmpty }
         for (session, apps) in grants {
             let left = apps.filter(current.allowsControl)
             guard left != apps else { continue }

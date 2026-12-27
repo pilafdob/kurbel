@@ -39,7 +39,7 @@ extension AppGuides {
                 - `fcp_build_timeline(name, clips, output, event?, width?, height?, fps?, titles?, audio?, library?)` — writes an FCPXML 1.13 file, validates it with Final Cut Pro, and optionally creates a new `.fcpbundle` library and reads back its events.
                   - Supported `fps`: `23.976`, `24`, `25`, `29.97`, `30` (default), `50`, `59.94`, `60`.
                   - Default size: `1920` × `1080`. Vertical video: `width: 1080, height: 1920`.
-                  - `clips`: ordered array of `{path, in?, duration?, volume_db?}`. Still images require `duration`.
+                  - `clips`: ordered array of `{path, in?, duration?, volume_db?}` plus the look fields: `fit`, `scale`, `position`, `speed`, `keyframes`, `effects`, fades and more. Still images require `duration`.
                   - `titles`: array of `{text, at, duration, font?, face?, size?, color?, template_uid?}` (`at` and `duration` in timeline seconds; `color` as `#RRGGBB`; default font `Helvetica Neue`, size `96`, color `#FFFFFF`).
                   - `audio`: array of `{path, at?, in?, duration?, volume_db?}` (music under speech is often around `-18` dB; defaults to timeline end).
                   - All times are in seconds and snap to whole frames.
@@ -50,8 +50,8 @@ extension AppGuides {
                 - `fcp_effects` — finds installed effects, transitions, titles and generators, and their parameters.
                 - `fcp_validate(path)` — checks a `.fcpxml` or `.fcpxmld` file using Final Cut Pro's own validator.
                 - `fcp_import(path, new_library? | existing_library?, conflict?)` — imports FCPXML into a new `.fcpbundle` or (only when Final Cut Pro is closed AND the user confirmed) into an existing `.fcpbundle`. `conflict`: `cancel` (default), `keep-both`, or `replace`. With `open_in_app: true`, Final Cut Pro itself opens the result; use that when the user has it open.
-                - Effect parameters use the range that `fcp_effects` shows for a uid. Many sliders are 0 to 1 there although Final Cut Pro shows 0 to 100.
-                - With your own computer use on a background Final Cut Pro window: selecting clips, moving the playhead and opening projects work. **Dragging clips does not**, so use `fcp_timeline_edit`. File > Share may be refused; ask the user to export.
+                - Effect parameters use the range that `fcp_effects` shows for a uid. It differs from effect to effect: some sliders go from 0 to 1 there although Final Cut Pro shows 0 to 100, others such as Color Adjustments from -100 to 100.
+                - With your own computer use on a background Final Cut Pro window: selecting clips, moving the playhead and opening projects work. **Dragging clips does not**, so use `fcp_timeline_edit`. To export, use `fcp_share`.
                 - `fcp_library_inspect(path)` — lists events in a `.fcpbundle` via a temporary APFS clone.
                 - `fcp_library_export(path, output)` — exports an entire `.fcpbundle` to a new `.fcpxml` via a temporary APFS clone so you can inspect timelines in detail.
                 """#
@@ -64,7 +64,7 @@ extension AppGuides {
                 1. Call `media_probe` on every video, still image, and audio file to confirm durations, dimensions, fps, audio presence, and `start_timecode_seconds`.
                 2. Call `fcp_build_timeline` with a new `.fcpxml` path AND a new `.fcpbundle` `library` path. Choose matching `width`, `height`, and `fps` (e.g. `1080` × `1920` for vertical Reels/Shorts).
                 3. Check the returned timeline summary (and `validation` warnings, if any).
-                4. Tell the user the `.fcpbundle` path so they can open it in Final Cut Pro to watch, refine and export via **File > Share**.
+                4. Export with `screen_control_start` (Final Cut Pro) and `fcp_share`, look at the movie with `preview_frames`, and tell the user both paths.
 
                 ### Inspect an Existing User Library
                 1. Call `fcp_library_inspect(path)` to list events (safe even if Final Cut Pro is open because it reads an APFS clone).
@@ -73,6 +73,27 @@ extension AppGuides {
                 ### Import Prepared FCPXML Into a Library
                 1. Always run `fcp_validate(path)` first (or let `fcp_import` validate automatically).
                 2. Prefer `new_library`. Only use `existing_library` after confirming with the user AND confirming Final Cut Pro is closed.
+
+                ### Vertical video from landscape clips
+                1. Set `width: 1080, height: 1920` and `fit: "fill"` on every clip. A 16:9 clip is then enlarged 3.16 times, so HD footage gets softer; 4K stays sharp.
+                2. Choose what is visible with `position: [x, 0]`. Both numbers are percent of the frame **height**. For 16:9 footage x can go from -60 to 60 before a black edge shows; more `scale` gives more room.
+                3. Title sizes grow with the frame height: 40 to 70 fits, 96 is too wide for most lines. Titles don't wrap, so break lines yourself.
+                4. Read `look_at` in the answer: it names clips that leave black areas and titles that are too wide.
+
+                ### Cutting speech
+                1. `media_probe` with `silences: true` lists the pauses. It doesn't know words, so ask the user which sentence to remove if the pauses don't settle it.
+                2. Cut inside a pause and leave 0.3 to 0.8 s of it. Give both sides of the cut a `sound_fade_out` and `sound_fade_in` of about 0.1 s.
+                3. A mono voice comes out about 3 dB quieter in a stereo project. Compare voice and music with `media_probe`, `loudness`, `from` and `to`; music usually sits 15 to 20 dB below the voice.
+                4. If the recording ends on the last word, there is nothing to fade over. Add a quiet stretch from elsewhere in the recording at a lower `speed`, without sound.
+
+                ### Work in drafts
+                Change the `.fcpxml` with `fcp_timeline_edit` and look at it with `preview_frames` until it is right. Only then make a library and export: each master takes about 15 MB per second of 1080p. Kurbel deletes nothing, so tell the user which earlier versions can go.
+
+                ### Export the finished movie with `fcp_share`
+                1. `screen_control_start` with Final Cut Pro. The user allows it once, and has to have chosen Final Cut Pro in Kurbel's Settings > Apps.
+                2. `fcp_share` with `library`, `project` and a new `.mov`. Final Cut Pro comes to the front for a few seconds and writes ProRes 422 with everything in the timeline.
+                3. Longer films: follow with `render_status` and the same output. Then `preview_frames`, and `render` with preset `h264` for a small file.
+                It adds one entry, "Kurbel Movie", to File > Share. A user can choose it too; those movies go to `~/Movies/Kurbel Exports`.
 
                 ### Share / Export the Finished Movie (in Final Cut Pro UI)
                 1. Switch the Viewer pop-up menu from **Proxy** to **Optimized/Original** so exports use full-resolution media.
@@ -113,7 +134,7 @@ extension AppGuides {
                 id: "pitfalls",
                 title: "Known Limits, Safety Rules & Common Traps",
                 body: #"""
-                - **Cannot render timelines via Compressor CLI**: Compressor rejects `.fcpxml`, `.fcpxmld`, and `.fcpbundle`. The user must open the library in Final Cut Pro and use **File > Share**.
+                - **Cannot render timelines via Compressor CLI**: Compressor rejects `.fcpxml`, `.fcpxmld`, and `.fcpbundle`. Use `fcp_share`.
                 - **`fcptool` is undocumented by Apple**: macOS/Final Cut Pro updates may change its behavior. It takes ~6–14 seconds per call, requires absolute paths, and fails with "Library permissions error" if two calls touch one library simultaneously (Kurbel serializes calls per library).
                 - **Timecode offset**: FCPXML clip `start` values count from the media file's own `startTimecode`, NOT `0s` (for example, camera footage starting at `01:00:00:00` uses `3600s` + offset). `fcp_build_timeline` handles this automatically using `media_probe`.
                 - **Strict FCPXML DTD element order**: when generating or modifying raw FCPXML, child elements inside clips (e.g. `param`, `text`, `adjust-transform`, `adjust-volume`, connected clips, markers, filters, metadata) must follow DTD order. Always check with `fcp_validate`.

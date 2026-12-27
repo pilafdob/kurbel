@@ -1,9 +1,24 @@
 # Changelog
 
 Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor version may change tools.
-The version number lives in `App/Info.plist`, `Sources/BridgeCore/Server.swift` and `plugin/.claude-plugin/plugin.json`; tests keep them equal; each release has a Git tag such as `v0.3.1`.
+The version number lives in `App/Info.plist`, `Sources/BridgeCore/Server.swift` and `plugin/.claude-plugin/plugin.json`; tests keep them equal; each release has a Git tag such as `v0.4.0`.
 
 ## Unreleased
+
+## 0.4.0 (27 December 2026)
+- Final Cut Pro: `fcp_share` exports the finished movie with Final Cut Pro itself, with effects and titles. No save panel, no clicks. It adds "Kurbel Movie" to File > Share, which you can use as well
+- Screen control works in real apps: through menus, buttons, lists and text fields, tried in Final Cut Pro. Simulated clicks and drags are ignored there, and the tools say so
+- Settings show how to choose an app in macOS, which no longer asks by itself for the first one
+- Your yes to an agent lasts until that agent quits. Screen Recording is optional
+- Final Cut Pro: `fit: fill` really fills the frame. Final Cut Pro ignored the setting, so landscape clips in vertical videos had black bars
+- Timeline tools warn about clips that leave black areas and titles that are too wide. Drafts show titles in their real size and font
+- `media_probe` measures loudness in LUFS and finds silences, for cutting speech. Clips can fade their sound alone
+- Pixelmator Pro: `pixelmator_export` can write single layers with transparency, new layers no longer land in the last group, and edits answer with only what changed
+- A welcome window on the first launch connects Claude Code, shows which apps were found and gives an example to try
+- Fixed: `keynote_export` reported ProRes movies that were H.264, and failed for .mov. It now writes H.264 as .m4v and refuses the rest
+- Blender: a new scene no longer starts with a cube, brightness and lens count when adding lights and cameras, and errors name what is there
+- Fixed: the pink border slipped behind an app that came to the front, and was mostly invisible around windows that fill the screen. It now stays on the screen, glows inwards where there is no room outside, and is sharp on Retina displays
+- Fixed: enlarged parts of a window picture were shifted by the height of the menu bar
 
 ## 0.3.1 (26 December 2026)
 - A ready-made app: Kurbel.dmg, for Macs with Apple silicon. It has no paid Apple certificate, so the first time you allow it in System Settings > Privacy & Security

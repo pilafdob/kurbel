@@ -12,19 +12,20 @@ struct Footage: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: model.isWorking && !reduceMotion ? 1.0 / 3 : 1)) { context in
+            let time = model.clock(context.date)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text("Last 10 Minutes").font(.headline).frame(width: Self.labels, alignment: .leading).accessibilityAddTraits(.isHeader)
                     Ruler()
-                    CrankView(turn: turn(context.date), isWorking: model.isWorking && !model.isStopped)
+                    CrankView(turn: turn(time.turning), isWorking: model.isWorking && !model.isStopped)
                         .frame(width: Self.crank, height: 30)
                 }
                 ScrollView {
                     VStack(spacing: 4) {
-                        ForEach(tracks(until: context.date)) { track in
+                        ForEach(tracks(until: time.now)) { track in
                             HStack(spacing: 8) {
                                 Text(track.name).lineLimit(1).truncationMode(.tail).help(track.name).frame(width: Self.labels, alignment: .leading)
-                                TrackView(work: track.work, now: context.date)
+                                TrackView(work: track.work, now: time.now)
                                 Color.clear.frame(width: Self.crank, height: 1)
                             }
                             .accessibilityElement(children: .ignore)
@@ -33,7 +34,7 @@ struct Footage: View {
                         }
                     }
                 }
-                .frame(height: min(CGFloat(max(tracks(until: context.date).count, 1)) * 28, 168))
+                .frame(height: min(CGFloat(max(tracks(until: time.now).count, 1)) * 28, 168))
             }
             .padding(16)
         }
@@ -74,7 +75,7 @@ struct TrackView: View {
                 RoundedRectangle(cornerRadius: 4).fill(.quinary)
                 ForEach(work) { item in
                     let start = position(item.started, area.size.width), end = position(item.ended ?? now, area.size.width)
-                    ClipView(work: item, showsTitle: end - start > 70)
+                    ClipView(work: item, showsTitle: end - start > 70, showsSign: end - start > 16)
                         .frame(width: max(end - start, 4))
                         .offset(x: min(start, area.size.width - 4))
                 }
@@ -93,14 +94,16 @@ struct TrackView: View {
 struct ClipView: View {
     let work: Work
     let showsTitle: Bool
+    /// A sign doesn't fit on a very short clip. Those get a dark edge instead.
+    var showsSign = true
 
     var body: some View {
         RoundedRectangle(cornerRadius: 4)
             .fill(work.ended == nil ? Style.working : Style.done)
-            .strokeBorder(work.ended == nil ? .clear : Style.secondaryText, lineWidth: 0.5)
+            .strokeBorder(work.ended == nil ? .clear : work.failure == nil ? Style.secondaryText : .primary, lineWidth: work.failure == nil ? 0.5 : 2)
             .overlay(alignment: .leading) {
                 HStack(spacing: 3) {
-                    if work.failure != nil { Image(systemName: "exclamationmark.triangle.fill") }
+                    if work.failure != nil, showsSign { Image(systemName: "exclamationmark.triangle.fill") }
                     if showsTitle { Text(work.title).lineLimit(1) }
                 }
                 .font(.subheadline)

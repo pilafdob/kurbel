@@ -6,7 +6,7 @@ import ServiceManagement
 
 /// Something that needs the user, shown in the Activity window instead of in an alert.
 struct Problem: Identifiable, Equatable {
-    enum Fix { case dismiss, appSettings, screenRecording, connect }
+    enum Fix { case dismiss, appSettings, connect }
     let id: String
     let title: String
     let reason: String
@@ -33,6 +33,9 @@ final class AppModel: ObservableObject {
     /// Set by the app delegate.
     var showSettings: (SettingsPane?) -> Void = { _ in }
     var showActivity: () -> Void = {}
+    var showWelcome: () -> Void = {}
+    /// The time the strip shows and the time that turns the crank. Only DemoVideo changes it.
+    var clock: (Date) -> (now: Date, turning: Date) = { ($0, $0) }
 
     let updater = MainActor.assumeIsolated { Updater() }
     var skill = MainActor.assumeIsolated { ClaudeSkill() }
@@ -91,12 +94,8 @@ final class AppModel: ObservableObject {
         let controlling = agents.filter { !$0.control.isEmpty }
         let missing = controlling.reduce(into: Set<CreatorApp>()) { $0.formUnion($1.control) }.subtracting(allowedByMacOS)
         if !missing.isEmpty {
-            found.append(Problem(id: "macos-\(missing.titles)", title: "macOS doesn't let \(Product.name) control \(missing.titles)",
-                                 reason: "An agent has your approval, but its clicks don't arrive until macOS allows them too.", fix: .appSettings))
-        }
-        if !controlling.isEmpty, !canSeeScreen {
-            found.append(Problem(id: "screen", title: "Agents can't see app windows",
-                                 reason: "Screen Recording is off for \(Product.name), so they have to work without pictures.", fix: .screenRecording))
+            found.append(Problem(id: "macos-\(missing.titles)", title: "macOS may not let \(Product.name) control \(missing.titles)",
+                                 reason: "An agent has your approval, but macOS hasn't allowed it yet, or asks each time because of Ask First.", fix: .appSettings))
         }
         found += work.filter { $0.tool == "render" }.compactMap { render in
             render.failure.map { Problem(id: render.id.uuidString, title: "A render by \(render.agent) failed", reason: $0, fix: .dismiss) }
@@ -125,7 +124,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func endControl(_ session: String) { gate.end(session: session); refresh() }
+    func endControl(_ session: String) { host.endControl(session); refresh() }
     func disconnect(_ session: String) { host.disconnect(session) }
 
     func setBackground(_ app: CreatorApp, _ on: Bool) {
@@ -135,12 +134,32 @@ final class AppModel: ObservableObject {
 
     func removeControl(_ app: CreatorApp) { change { $0.controlOn.remove(app.rawValue) } }
 
-    /// Call only after telling the user that macOS will ask about this app.
+    /// macOS explains its own question. Only the first app needs our help, see `allowInMacOS`.
     func chooseForControl(_ app: CreatorApp) {
         Person.confirm("let agents ask to control \(app.title)") { [self] in
             change { $0.controlOn.insert(app.rawValue) }
-            if !Access.isAllowed(app.bundleID) { Access.request(app.bundleID) }
+            if !Access.isAllowed(app.bundleID) { allowInMacOS(app) }
         }
+    }
+
+    /// The first app has to be chosen in System Settings, because macOS doesn't ask by itself. After that it asks for each one.
+    func allowInMacOS(_ app: CreatorApp) {
+        guard !Access.isListed else { return Access.request(app.bundleID) }
+        let alert = NSAlert()
+        alert.messageText = "Choose \(app.title) in System Settings"
+        alert.informativeText = """
+            macOS wants you to do this by hand. The page is called System & App Protection Override, but \(Product.name) doesn't need that override.
+
+            1. Click + and choose \(Product.name).
+            2. Click Choose Apps. Don't click Override System Protections.
+            3. Choose \(app.title). Set it to Always if macOS shouldn't ask each time. Every new agent still has to ask you here.
+            """
+        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Not Now")
+        let open: (NSApplication.ModalResponse) -> Void = { [self] in
+            if $0 == .alertFirstButtonReturn { self.open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") }
+        }
+        if let window = NSApp.keyWindow, window.attachedSheet == nil { alert.beginSheetModal(for: window, completionHandler: open) } else { open(alert.runModal()) }
     }
 
     func revoke(_ approval: Policy.Approval) { change { $0.approvals.removeAll { $0.id == approval.id } } }

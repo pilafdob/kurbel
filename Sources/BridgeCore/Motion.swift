@@ -385,7 +385,7 @@ public final class MotionDocument {
         let values = try Effects.value(raw, for: parameter).split(separator: " ").map(String.init)
         if values.count == 1, Self.current(element) != nil { return fix(element, at: values[0]) }
         let parts = element.elements(forName: "parameter").filter { Self.current($0) != nil && $0.value("name") != "Color Space" }
-        guard parts.count >= values.count else { throw BridgeError("'\(name)' stores only some of its values in the file, so it cannot be changed here.") }
+        guard parts.count >= values.count else { throw BridgeError("'\(name)' is a colour or point that keeps its default in the file, so it cannot be changed here. If it is published, set it in the timeline with 'parameters' of the title in fcp_build_timeline or fcp_timeline_edit.") }
         for (part, value) in zip(parts, values) { fix(part, at: value) }
     }
 

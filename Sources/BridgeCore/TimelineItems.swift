@@ -154,6 +154,11 @@ struct ItemFactory {
         if let alignment = style.optionalString("alignment") { look["alignment"] = alignment }
         if let color = style.optionalString("color") { look["fontColor"] = try Color(hex: color).components.map { String(format: "%.4g", $0) }.joined(separator: " ") + " 1" }
         guard !look.isEmpty else { return }
+        // Final Cut Pro replaces a template's whole text style by the one given, so a colour alone would leave tiny words in another font.
+        let unstyled = item.tag == "title" && item.first("text-style-def") == nil
+        if unstyled, look["font"] == nil || look["fontSize"] == nil {
+            throw BridgeError("This title template brings its own font and size, and loses both as soon as one of font, face, size or color is set here. Give font and size together with it, or leave all of them out. motion_inspect shows what the template uses, and motion_edit can change it there.")
+        }
         for line in item.elements(forName: "text") {
             if line.first("text-style")?.value("ref") == nil {
                 let id = "ts" + UUID().uuidString.prefix(8), run = XMLElement("text-style", ["ref": id])

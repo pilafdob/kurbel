@@ -268,3 +268,65 @@ private func emptyFile(_ name: String) throws -> (TemporaryDirectory, String) {
     #expect(try Effects.value(-40 as NSNumber, for: balance) == "-40")
     #expect(try Effects.value(400 as NSNumber, for: Effect.Parameter(name: "Free", key: "4")) == "400")
 }
+
+// MARK: Vertical video, and what is found before an export
+
+private func vertical(_ clip: JSON, titles: [JSON] = []) throws -> TimelineDocument {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vertical-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let file = folder.appendingPathComponent("wide.mov").path
+    FileManager.default.createFile(atPath: file, contents: nil)
+    var all = clip; all["path"] = file; all["duration"] = 2
+    let xml = try TimelineBuilder.build(Arguments(["name": "V", "width": 1080, "height": 1920, "clips": [all], "titles": titles]), probe: { _ in
+        var info = MediaInfo(); info.duration = 10; info.width = 1920; info.height = 1080; info.fps = 30; return info
+    }).0
+    return try TimelineDocument(try XMLDocument(xmlString: xml))
+}
+
+@Test func fillingBecomesAScaleBecauseFinalCutIgnoresTheSetting() throws {
+    let clip = try #require(TimelineDocument.items(try vertical(["fit": "fill", "scale": 1.5]).spine).first)
+    let scale = try #require(clip.first("adjust-transform")?.value("scale")?.split(separator: " ").first.flatMap { Double($0) })
+    #expect(abs(scale - 1920.0 / 607.5 * 1.5) < 0.001 && clip.first("adjust-conform") == nil)
+    let moving = try #require(TimelineDocument.items(try vertical(["fit": "fill", "keyframes": ["scale": [["at": 0, "value": 1], ["at": 1, "value": 2]]]]).spine).first)
+    let keys = moving.descendants.filter { $0.tag == "keyframe" }.compactMap { $0.value("value") }
+    #expect(keys.first?.hasPrefix("3.16") == true && keys.last?.hasPrefix("6.32") == true)
+}
+
+@Test func warnsAboutBlackAreasAndWideTitles() throws {
+    #expect(TimelineCheck.warnings(try vertical([:])).contains { $0.contains("68 percent of the picture black") && $0.contains("fit: fill") })
+    #expect(TimelineCheck.warnings(try vertical(["fit": "fill"])).isEmpty)
+    #expect(TimelineCheck.warnings(try vertical(["fit": "fill", "position": [-59, 0]])).isEmpty)
+    #expect(TimelineCheck.warnings(try vertical(["fit": "fill", "position": [-80, 0]])).contains { $0.contains("up to 60 to the side") })
+    let title: JSON = ["text": "This forest is underwater", "at": 0, "duration": 1, "size": 96]
+    #expect(TimelineCheck.warnings(try vertical(["fit": "fill"], titles: [title])).contains { $0.contains("wrap") })
+    #expect(TimelineCheck.warnings(try vertical(["fit": "fill"], titles: [title.merging(["size": 40]) { $1 }])).isEmpty)
+}
+
+@Test func findsThePausesInARecording() throws {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("pauses-\(UUID().uuidString).wav")
+    // One second of tone, one of near silence, one of tone, as 16 bit mono at 48 kHz.
+    var sound = Data("RIFF".utf8)
+    func add<T>(_ value: T) { withUnsafeBytes(of: value) { sound.append(contentsOf: $0) } }
+    let count = 48_000 * 3
+    add(UInt32(36 + count * 2)); sound.append(Data("WAVEfmt ".utf8)); add(UInt32(16)); add(UInt16(1)); add(UInt16(1)); add(UInt32(48_000)); add(UInt32(96_000)); add(UInt16(2)); add(UInt16(16))
+    sound.append(Data("data".utf8)); add(UInt32(count * 2))
+    for index in 0..<count {
+        let quiet = (48_000..<96_000).contains(index)
+        add(Int16(sin(Double(index) * 2 * .pi * 997 / 48_000) * (quiet ? 8 : 16_384)))
+    }
+    try sound.write(to: file)
+    let found = try Loudness.measure(file)
+    #expect(found.quiet.count == 1 && abs(found.quiet[0].from - 1) < 0.05 && abs(found.quiet[0].to - 2) < 0.05)
+    // A tone at half the full scale, as one channel: -6.0 dB peak and -9.0 LUFS.
+    let tone = try Loudness.measure(file, from: 0, to: 1)
+    #expect(abs(tone.peak + 6.02) < 0.05 && abs((tone.integrated ?? 0) + 9.03) < 0.1, "\(tone)")
+    let part = try Loudness.measure(file, from: 1.5, to: 2.5)
+    #expect(part.quiet.first.map { abs($0.from - 1.5) < 0.05 && abs($0.to - 2) < 0.05 } == true)
+}
+
+@Test func aSoundFadeLeavesThePictureAlone() throws {
+    let xml = try TimelineBuilder.build(Arguments(["name": "S", "clips": [["path": "/dev/null", "duration": 2, "sound_fade_out": 0.2]]]), probe: { _ in
+        var info = MediaInfo(); info.duration = 10; info.width = 1920; info.height = 1080; info.fps = 30; info.audioChannels = 2; info.audioRate = 48_000; return info
+    }).0
+    #expect(xml.contains("adjust-volume") && xml.contains("fadeOut") && !xml.contains("adjust-blend"))
+}

@@ -15,11 +15,12 @@ struct Look {
     static let schema: JSON = [
         "name": Schema.field("string", "Clip name"), "enabled": Schema.field("boolean", "false hides it"),
         "volume_db": Schema.field("number", "0 leaves the volume unchanged"), "opacity": Schema.field("number", "0 to 1"),
-        "position": Schema.array(["type": "number"], "[x, y] from the centre in percent of the frame height; y points up"),
-        "scale": Schema.field("number", "1 is full size"), "rotation": Schema.field("number", "Degrees"),
+        "position": Schema.array(["type": "number"], "[x, y] from the centre, both in percent of the frame height; y points up"),
+        "scale": Schema.field("number", "1 is full size"), "rotation": Schema.field("number", "Degrees, positive turns left, around the middle of the frame-sized picture"),
         "crop": Schema.field("object", "{left, top, right, bottom} in percent of the image height. Add fill: true to enlarge the rest to the frame, or to: {…} for a slow pan and zoom"),
-        "fit": Schema.field("string", "fit, fill or none"),
+        "fit": Schema.field("string", "fit (default, whole picture), fill (covers the frame, such as landscape clips in vertical video) or none (original size). Kurbel turns it into a scale; a scale given with it counts on top"),
         "fade_in": Schema.field("number", "Seconds, picture and sound"), "fade_out": Schema.field("number", "Seconds"),
+        "sound_fade_in": Schema.field("number", "Seconds, sound only. 0.05 to 0.25 hides a cut in speech"), "sound_fade_out": Schema.field("number", "Seconds, sound only"),
         "speed": Schema.field("number", "2 is twice as fast, -1 backwards. Changes the length"),
         "keyframes": Schema.field("object", "Animation: {opacity | position | scale | rotation | volume_db: [{at, value, ease}]}, at in seconds from the clip's start, ease linear, ease, easeIn or easeOut"),
         "effects": Schema.array(Schema.object([
@@ -48,14 +49,13 @@ struct Look {
         }
         if let volume = spec.optionalDouble("volume_db") { set("adjust-volume", "amount", number(volume) + "dB", on: item) }
         if raw["position"] != nil { set("adjust-transform", "position", try pair(raw["position"]!, "\(label): position"), on: item) }
-        if raw["scale"] != nil { set("adjust-transform", "scale", try pair(raw["scale"]!, "\(label): scale"), on: item) }
+        // Final Cut Pro 13.0.1 keeps adjust-conform but draws every clip as "fit" (tested), so the enlargement goes into the scale.
+        let enlarged = try spec.optionalString("fit").map { try enlargement($0, of: item, label: label) }
+        if enlarged != nil { item.first("adjust-conform")?.detach() }
+        if raw["scale"] != nil || enlarged != nil { set("adjust-transform", "scale", try pair(raw["scale"] ?? 1, "\(label): scale", times: enlarged ?? 1), on: item) }
         if let rotation = spec.optionalDouble("rotation") { set("adjust-transform", "rotation", number(rotation), on: item) }
-        if let fit = spec.optionalString("fit") {
-            guard ["fit", "fill", "none"].contains(fit) else { throw BridgeError("\(label): fit must be fit, fill or none.") }
-            adjust("adjust-conform", on: item).set("type", fit)
-        }
         if let crop = raw["crop"] as? JSON { try setCrop(crop, on: item, label: label) }
-        for (name, points) in animated { try animate(name, points, on: item, label: label) }
+        for (name, points) in animated { try animate(name, points, on: item, label: label, times: name == "scale" ? enlarged ?? 1 : 1) }
         try setFades(spec, on: item, label: label)
 
         for name in raw["remove_effects"] as? [String] ?? [] { try removeEffect(name, from: item, label: label) }
@@ -95,10 +95,19 @@ struct Look {
 
     private func number(_ value: Double) -> String { value == value.rounded() ? "\(Int(value))" : String(format: "%.6g", value) }
 
-    private func pair(_ raw: Any, _ label: String) throws -> String {
-        if let one = raw as? NSNumber { return "\(number(one.doubleValue)) \(number(one.doubleValue))" }
+    private func pair(_ raw: Any, _ label: String, times: Double = 1) throws -> String {
+        if let one = raw as? NSNumber { return "\(number(one.doubleValue * times)) \(number(one.doubleValue * times))" }
         guard let two = raw as? [NSNumber], two.count == 2 else { throw BridgeError("\(label) must be two numbers.") }
-        return two.map { number($0.doubleValue) }.joined(separator: " ")
+        return two.map { number($0.doubleValue * times) }.joined(separator: " ")
+    }
+
+    /// How much larger than fitted into the frame the picture has to be.
+    private func enlargement(_ fit: String, of item: XMLElement, label: String) throws -> Double {
+        guard ["fit", "fill", "none"].contains(fit) else { throw BridgeError("\(label): fit must be fit, fill or none.") }
+        guard fit != "fit" else { return 1 }
+        guard let picture = timeline.pictureSize(item) else { throw BridgeError("\(label): the size of this clip's picture isn't known, so use scale instead of fit.") }
+        let frame = timeline.frameSize, ways = [frame.width / picture.width, frame.height / picture.height]
+        return (fit == "fill" ? ways.max()! : 1) / ways.min()!
     }
 
     private func adjust(_ tag: String, on item: XMLElement) -> XMLElement {
@@ -157,12 +166,12 @@ struct Look {
         return XMLElement("keyframeAnimation", children: out.sorted { $0.0 < $1.0 }.map(\.1))
     }
 
-    private func animate(_ name: String, _ points: Any, on item: XMLElement, label: String) throws {
+    private func animate(_ name: String, _ points: Any, on item: XMLElement, label: String, times: Double) throws {
         let targets = ["opacity": ("adjust-blend", "amount"), "volume_db": ("adjust-volume", "amount"), "position": ("adjust-transform", "position"),
                        "scale": ("adjust-transform", "scale"), "rotation": ("adjust-transform", "rotation")]
         guard let (tag, attribute) = targets[name] else { throw BridgeError("\(label): '\(name)' cannot be animated here. Use \(targets.keys.sorted().joined(separator: ", ")), or keyframes inside an effect.") }
         let animation = try keyframes(points, on: item, label: "\(label): \(name)") { value in
-            if ["position", "scale"].contains(name) { return try pair(value, "\(label): \(name)") }
+            if ["position", "scale"].contains(name) { return try pair(value, "\(label): \(name)", times: times) }
             guard let one = value as? NSNumber else { throw BridgeError("\(label): \(name) needs numbers.") }
             return number(one.doubleValue) + (name == "volume_db" ? "dB" : "")
         }
@@ -174,12 +183,12 @@ struct Look {
     }
 
     private func setFades(_ spec: Arguments, on item: XMLElement, label: String) throws {
-        for (field, tag) in [("fade_in", "fadeIn"), ("fade_out", "fadeOut")] {
+        for (field, tag) in [("fade_in", "fadeIn"), ("fade_out", "fadeOut"), ("sound_fade_in", "fadeIn"), ("sound_fade_out", "fadeOut")] {
             guard let seconds = spec.optionalDouble(field) else { continue }
             let length = rate.snap(seconds)
             guard length >= .zero, length <= timeline.duration(item) else { throw BridgeError("\(label): \(field) is longer than the clip (\(timeline.duration(item).shown) s).") }
             var targets: [String] = []
-            if hasPicture(item) { targets.append("adjust-blend") }
+            if hasPicture(item), !field.hasPrefix("sound") { targets.append("adjust-blend") }
             if hasSound(item) { targets.append("adjust-volume") }
             guard !targets.isEmpty else { throw BridgeError("\(label): this item cannot fade.") }
             for target in targets {

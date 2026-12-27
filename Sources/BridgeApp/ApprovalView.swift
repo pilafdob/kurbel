@@ -42,8 +42,8 @@ struct ApprovalView: View {
                 }
             }
             VStack(spacing: 8) {
-                Button { answer(.allow) } label: { Text("Allow for This Session").frame(maxWidth: .infinity) }
-                    .help("Until this agent disconnects or you stop it")
+                Button { answer(.allow) } label: { Text("Allow Until This Agent Quits").frame(maxWidth: .infinity) }
+                    .help("Until \(client.displayName) or the program it started quits, or you take control away")
                 Button { answer(.always) } label: { Text("Always Allow This Agent").frame(maxWidth: .infinity) }
                     .disabled(!request.canRemember)
                     .help(request.canRemember ? "You can take this back in Settings." : "Only possible when the app and the program that started the agent are signed.")

@@ -124,7 +124,10 @@ def same(wanted, got):
     # Final Cut Pro drops the subrole from the clip and keeps it on the channels, and orders some fields its own way.
     def clean(rows):
         rows = sorted(rows, key=lambda row: (row.get("at", -1), row.get("lane", 0), row["duration"], row.get("kind", "")))
-        return [{key: value for key, value in row.items() if key not in ("audio_role", "event", "id")} for row in rows]
+        # A library also lists effect values that nobody set, and the font that a template brings.
+        for row in rows:
+            if "effects" in row: row["effects"] = [name.split(" (")[0] for name in row["effects"]]
+        return [{key: value for key, value in row.items() if key not in ("audio_role", "event", "id", "font", "size")} for row in rows]
     for ours, theirs in zip(clean(wanted), clean(got), strict=True): assert ours == theirs, f"asked for {ours}, stored {theirs}"
 
 

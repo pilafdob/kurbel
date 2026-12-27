@@ -296,6 +296,30 @@ def _apply_properties(obj, props):
     if "visible" in props:
         obj.hide_viewport = not bool(props["visible"])
         obj.hide_render = not bool(props["visible"])
+    if obj.type == "LIGHT":
+        if "energy" in props:
+            obj.data.energy = float(props["energy"])
+        if "color" in props:
+            obj.data.color = tuple(float(v) for v in props["color"][:3])
+    if obj.type == "CAMERA":
+        if "lens_mm" in props:
+            obj.data.lens = float(props["lens_mm"])
+        # Without a camera nothing can be rendered, so the first one is used.
+        if bpy.context.scene.camera is None:
+            bpy.context.scene.camera = obj
+
+
+def _target(step, idx, kind=None):
+    """The object a step names, or an error that says what there is."""
+    wanted = {"CAMERA": "camera", "LIGHT": "light"}.get(kind, "object")
+    names = [o.name for o in bpy.data.objects if kind is None or o.type == kind]
+    there = ", ".join(names[:20]) or "none"
+    if not isinstance(step.get("object"), str):
+        raise ValueError(f"Step {idx + 1} ({step.get('do')}): say which {wanted} with 'object'. New ones are made with do add. There: {there}.")
+    obj = bpy.data.objects.get(step["object"])
+    if obj is None or (kind and obj.type != kind):
+        raise ValueError(f"Step {idx + 1}: no {wanted} '{step['object']}'. There: {there}.")
+    return obj
 
 
 def cmd_apply_steps(args):
@@ -309,21 +333,15 @@ def cmd_apply_steps(args):
             _apply_properties(obj, props)
             applied.append({"do": "add", "object": obj.name})
         elif action == "set":
-            obj = bpy.data.objects.get(step.get("object"))
-            if obj is None:
-                raise ValueError(f"Step {idx + 1}: no object '{step.get('object')}'.")
+            obj = _target(step, idx)
             _apply_properties(obj, props)
             applied.append({"do": "set", "object": obj.name})
         elif action == "delete":
-            obj = bpy.data.objects.get(step.get("object"))
-            if obj is None:
-                raise ValueError(f"Step {idx + 1}: no object '{step.get('object')}'.")
+            obj = _target(step, idx)
             bpy.data.objects.remove(obj, do_unlink=True)
             applied.append({"do": "delete", "object": step.get("object")})
         elif action == "material":
-            obj = bpy.data.objects.get(step.get("object"))
-            if obj is None:
-                raise ValueError(f"Step {idx + 1}: no object '{step.get('object')}'.")
+            obj = _target(step, idx)
             mat_name = step.get("name") or f"{obj.name}_Material"
             mat = bpy.data.materials.get(mat_name) or bpy.data.materials.new(name=mat_name)
             mat.use_nodes = True
@@ -342,23 +360,13 @@ def cmd_apply_steps(args):
                 obj.data.materials.append(mat)
             applied.append({"do": "material", "object": obj.name, "material": mat.name})
         elif action == "camera":
-            obj = bpy.data.objects.get(step["object"]) if step.get("object") else bpy.context.scene.camera
-            if obj is None or obj.type != "CAMERA":
-                raise ValueError(f"Step {idx + 1}: no camera '{step.get('object')}'.")
+            obj = _target(step if step.get("object") else dict(step, object=getattr(bpy.context.scene.camera, "name", None)), idx, "CAMERA")
             _apply_properties(obj, props)
-            if "lens_mm" in props:
-                obj.data.lens = float(props["lens_mm"])
             bpy.context.scene.camera = obj
             applied.append({"do": "camera", "object": obj.name})
         elif action == "light":
-            obj = bpy.data.objects.get(step.get("object"))
-            if obj is None or obj.type != "LIGHT":
-                raise ValueError(f"Step {idx + 1}: no light '{step.get('object')}'.")
+            obj = _target(step, idx, "LIGHT")
             _apply_properties(obj, props)
-            if "energy" in props:
-                obj.data.energy = float(props["energy"])
-            if "color" in props:
-                obj.data.color = tuple(float(v) for v in props["color"][:3])
             applied.append({"do": "light", "object": obj.name})
         else:
             raise ValueError(f"Step {idx + 1}: unknown action '{action}'.")
@@ -458,6 +466,9 @@ def main():
         cmd = req.get("cmd")
         if cmd not in HANDLERS:
             raise ValueError(f"Unknown command '{cmd}'.")
+        # A new scene starts with a camera and a light, but without Blender's cube, which nobody asked for.
+        if not bpy.data.filepath and "Cube" in bpy.data.objects:
+            bpy.data.objects.remove(bpy.data.objects["Cube"], do_unlink=True)
         result = HANDLERS[cmd](req.get("args") or {})
         response = {"ok": True, "result": result}
     except Exception as exc:

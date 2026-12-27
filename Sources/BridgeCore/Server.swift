@@ -11,14 +11,14 @@ public enum Product {
 
 /// A minimal MCP server for one connected agent: one JSON-RPC message per line, over any transport.
 public final class Server {
-    public static let version = "0.3.1"
+    public static let version = "0.4.0"
     private static let protocols = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
     private static let instructions = """
         Creates and edits work across Apple's Creator Studio apps (Final Cut Pro, Motion, Compressor, Pixelmator Pro, Logic Pro, Keynote, Pages, Numbers). \
         Use the lowest layer that can do the job: (1) Kurbel background tools named after an app — exact, no screen control permission needed; \
         (2) Apple's built-in MCP servers for editing open Keynote, Pages, and Numbers documents (check iwork_servers); \
         (3) your own computer use, if you have one: call turn_take first, so agents don't disturb each other; \
-        (4) screen_control_start, which is experimental and only for apps the user has chosen. \
+        (4) screen_control_start, for menus, buttons and dialogs, only in apps the user has chosen. \
         Before doing non-trivial work in an app, call app_guide (or read the kurbel://guides/<app> resource) for detailed official workflows, tool recipes, keyboard shortcuts, and pitfalls — covers all 8 Apple Creator Studio apps plus Blender, Affinity (including Affinity's built-in MCP server at localhost:6767/sse), and Xcode (xcrun mcpbridge). \
         For creative craft and quality standards (film directing, good vs. bad editing, Instagram/TikTok/YouTube formats & safe zones, color/LUFS audio standards, motion/thumbnail/print design, 3D PBR/lighting), call craft_context with your task, app, or platform — it filters and caps output so your context stays focused. \
         Existing files are never overwritten, so pick a new name for each version. Confirm with the user before changing existing libraries or user-opened documents. Visually inspect rendered/edited output (preview_frames, pixelmator_preview, screen_look).

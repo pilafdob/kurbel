@@ -4,12 +4,12 @@
 
 <p align="center">
   <strong>Lets Claude and other AI agents work in Final Cut Pro, Motion and other creative apps on your Mac.</strong><br>
-  They edit timelines, animate titles in Motion's format and render them,<br>
+  They edit timelines, animate titles in Motion's format and export finished movies,<br>
   mostly in the background, while you do something else.
 </p>
 
 <p align="center">
-  <img alt="Version 0.3.1, in development" src="https://img.shields.io/badge/version-0.3.1%20in%20development-f5508f">
+  <img alt="Version 0.4.0, in development" src="https://img.shields.io/badge/version-0.4.0%20in%20development-f5508f">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="macOS 15 or later" src="https://img.shields.io/badge/macOS-15%2B-lightgrey">
   <img alt="Set up for Claude Code" src="https://img.shields.io/badge/set%20up%20for-Claude%20Code-555">
@@ -32,7 +32,7 @@ Kurbel is German for the hand crank on early film cameras.
 - You get files you can keep working on. A timeline arrives as a normal Final Cut library, a title as a Motion project.
 - It knows Motion. Agents can search its templates, read what's inside a project, set keyframes and change text, colours and media.
 - Agents see what they made. After a render they get frames back as pictures and can correct themselves.
-- It works without permission to control your other apps. Clicking in windows is a separate, optional part that is still being built.
+- Nearly everything works without permission to control your other apps. Only exporting from Final Cut Pro needs it, for that one app.
 
 ## Quick start
 
@@ -47,9 +47,11 @@ You need:
 1. Download [Kurbel.dmg](https://github.com/pilafdob/kurbel/releases/latest/download/Kurbel.dmg), for Macs with Apple silicon. Open it and drag Kurbel to Applications.
 2. Open Kurbel. macOS blocks it the first time, because it has no paid Apple certificate and Apple hasn't checked it.
 3. If you trust it, go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. No other security setting has to change.
-4. Kurbel appears in the menu bar. Open its Settings, choose Connect and click **Install in Claude Code**. That installs a skill, which teaches Claude how to work with Kurbel, together with the tools.
+4. Kurbel appears in the menu bar and welcomes you. Click **Install in Claude Code** there, or later in Settings > Connect. That installs a skill, which teaches Claude how to work with Kurbel, together with the tools.
 
 Start a new Claude Code session and ask: "Which of my creative apps can you work with?"
+
+To let agents export finished movies from Final Cut Pro, turn on Screen Control for it in Kurbel's Settings > Apps. Kurbel then shows you how to choose it in macOS.
 
 You can also build it yourself. Then macOS doesn't block it, and it keeps its permissions after an update. That needs Xcode with Swift 6 and an Apple Development certificate: add your Apple Account in Xcode's settings and create one there.
 
@@ -102,14 +104,14 @@ claude mcp add kurbel -- "$PWD/.build/release/creator-bridge" serve
 
 | App | Tried with the real app | Built, but not tried yet | Not there |
 |---|---|---|---|
-| **Final Cut Pro** 13.0.1 | New timelines with clips, titles, sound, transitions, effects, fades and captions. Trimming, moving, splitting and replacing clips in a copy of a timeline. A rough picture of a timeline without opening the app. Handing an edit to Final Cut Pro while it's open. | | Exporting the finished movie: you do that with File > Share. |
+| **Final Cut Pro** 13.0.1 | New timelines with clips, titles, sound, transitions, effects, fades and captions. Trimming, moving, splitting and replacing clips in a copy of a timeline. A rough picture of a timeline without opening the app. Handing an edit to Final Cut Pro while it's open. Exporting the finished movie in ProRes, with effects and titles. | | Dragging in Final Cut Pro's own timeline. |
 | **Motion** 7.0 and **Compressor** 6.0 | Changing text and colours, keyframes, copying and removing objects, pictures and movies in drop zones. Your own titles for Final Cut Pro. Rendering to H.264 and ProRes. | | Curved keyframes. New layers inside Motion: they come from a template or from Pixelmator Pro. Two renders at once, or any while Compressor is open. |
 | **Pixelmator Pro** 5.0 | Layers, text, colour adjustments and effects. Removing a background, reading QR codes. Export to PNG, JPEG, PSD and Motion. | Finding a face in a photo. | |
-| **Logic Pro** 13.0.1 | Writing music as MIDI, reading it, and turning it into sound with the Mac's own instruments. | Reading Logic projects, opening files in Logic Pro and moving its mixer. | |
-| **Blender** 5.3.1 | Reading a scene, adding and changing objects, a preview picture, export to GLB. | Full renders and the other 3D formats. | |
-| **Keynote, Pages, Numbers** | | Export to PDF, pictures, movies and Office files. For editing, Kurbel points your agent to Apple's own server for these apps. | |
+| **Logic Pro** 13.0.1 | Writing music as MIDI, reading it, and turning it into sound with the Mac's own instruments. Reading the tempo, key and tracks of Logic projects. | Opening files in Logic Pro and moving its mixer. | |
+| **Blender** 5.3.1 | Reading a scene, adding and changing objects, full renders with Cycles and EEVEE, export to GLB, glTF, USD, FBX, OBJ and STL. | | |
+| **Keynote, Pages, Numbers** | Export: slides as pictures or an H.264 movie, a Pages text as PDF, a table as Excel. | The other export formats. For editing, Kurbel points your agent to Apple's own server for these apps. | |
 | **Affinity** | | Opening a copy, and finding Affinity's own server for agents. | |
-| **Clicking inside app windows** | Clicks, drags and typing inside Kurbel's own test app, and taking turns when several agents want the same window. | The same in other apps. Whether macOS lets it through isn't proven, so it's marked as experimental. | |
+| **Using app windows** | Menus, buttons, lists and dialogs in Final Cut Pro. Taking turns when several agents want the same window. | The same in the other apps. | Simulated clicks and drags in Final Cut Pro, which ignores them. |
 
 Much of the Final Cut part relies on a command line tool inside the app that Apple doesn't document. An update can break it.
 
@@ -128,12 +130,13 @@ Much of the Final Cut part relies on a command line tool inside the app that App
 - "Cut the first two seconds off the interview and put a cross dissolve before the outro."
 - "Let the title slide in from the left over half a second."
 - "Remove the background from this photo and save it as a PNG."
+- "Make a vertical reel from these clips with three short titles, export it and show me a few frames."
 
 ### Tools
 
 | For | Tools |
 |---|---|
-| Final Cut Pro | `fcp_build_timeline`, `fcp_timeline_read`, `fcp_timeline_edit`, `fcp_effects`, `fcp_validate`, `fcp_import`, `fcp_library_inspect`, `fcp_library_export` |
+| Final Cut Pro | `fcp_build_timeline`, `fcp_timeline_read`, `fcp_timeline_edit`, `fcp_effects`, `fcp_validate`, `fcp_import`, `fcp_library_inspect`, `fcp_library_export`, and `fcp_share` to export a finished movie, once you agree |
 | Motion | `motion_templates`, `motion_inspect`, `motion_edit` |
 | Rendering and checking | `render`, `render_status`, `preview_frames`, `media_probe` |
 | Pixelmator Pro | `pixelmator_open`, `pixelmator_inspect`, `pixelmator_edit`, `pixelmator_reference`, `pixelmator_preview`, `pixelmator_export`, `pixelmator_close` |
@@ -153,9 +156,11 @@ Agents work on Blender files without its window. To let them into the scene you 
 
 **Your apps.** Kurbel works without permission to control other apps. For some, such as Pixelmator Pro, macOS asks once whether Kurbel may send them commands. You can turn off each app in Kurbel's menu.
 
-**App windows.** Clicking inside windows is optional and still being built. It needs macOS 27.3 and is off until you choose a single app for it. Kurbel never asks for the "System & App Protection Override".
+**App windows.** Using an app's menus, buttons and dialogs is optional and needs macOS 27.3. It's off until you choose a single app for it. Exporting from Final Cut Pro needs it. macOS keeps that choice on the page called "System & App Protection Override". You click **Choose Apps** there; Kurbel never asks for the override itself, which would let it control your whole Mac.
 
-**Your yes.** Your AI app asks before it uses a tool. Claude Code, for example, does so unless you've allowed it. Before an agent may click in an app you chose, Kurbel asks you too: which agent, which app and why. You allow it for that session, always allow that agent, or deny it.
+**Final Cut Pro's Share menu.** The first export adds an entry called "Kurbel Movie". You can use it too: those movies go to `~/Movies/Kurbel Exports`. To remove it, delete it in Final Cut Pro > Settings > Destinations.
+
+**Your yes.** Your AI app asks before it uses a tool. Claude Code, for example, does so unless you've allowed it. Before an agent may use the windows of an app you chose, Kurbel asks you too: which agent, which app and why. You allow it until that agent quits, always allow that agent, or deny it.
 
 **What you see.** A glowing pink border marks the app an agent is working in, if it uses Kurbel's tools for open apps or takes a turn there. You can switch the border off in Settings.
 
@@ -175,7 +180,8 @@ Claude Code
        └─ Kurbel in the menu bar: your choices, requests, Stop
             ├─ files: Motion documents, FCPXML, MIDI
             ├─ command line tools inside Final Cut Pro, Compressor and Blender
-            └─ scripting in Pixelmator Pro, Keynote, Pages and Numbers
+            ├─ scripting in Pixelmator Pro, Keynote, Pages and Numbers
+            └─ menus and buttons in apps you chose, such as File > Share in Final Cut Pro
 ```
 
 Compressor makes one movie at a time. The four-second sunset above took 11 to 15 seconds on the Mac this was built on. What we learned about each app, including the traps, is in [docs/research.md](docs/research.md).

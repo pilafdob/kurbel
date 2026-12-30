@@ -4,6 +4,7 @@ Versions follow [semantic versioning](https://semver.org). Until 1.0, a minor ve
 The version number lives in `App/Info.plist`, `Sources/BridgeCore/Server.swift` and `plugin/.claude-plugin/plugin.json`; tests keep them equal; each release has a Git tag such as `v0.4.0`.
 
 ## Unreleased
+- Kurbel stays closed after you quit it. New agent sessions no longer open it again, and get its tools once you open it yourself
 
 ## 0.4.0 (27 December 2026)
 - Final Cut Pro: `fcp_share` exports the finished movie with Final Cut Pro itself, with effects and titles. No save panel, no clicks. It adds "Kurbel Movie" to File > Share, which you can use as well

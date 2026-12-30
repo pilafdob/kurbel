@@ -3,6 +3,7 @@ import Foundation
 /// Forwards one agent's MCP messages to the app, and survives the app restarting.
 /// After a restart it introduces the client again. Tool calls that were running are answered with an error, never sent
 /// twice, because the first attempt may have changed something. Screen control is not restored: the user is asked again.
+/// While the user keeps the app closed, it answers for the app, without tools, and passes everything on once the app is open.
 public final class Relay {
     private static let ownID = "\(Product.command)-reconnect"
     /// Requests without side effects, safe to send again.
@@ -10,6 +11,8 @@ public final class Relay {
 
     public var onInputClosed: (() -> Void)?
     private let connect: () throws -> FileHandle
+    private let wasQuit: () -> Bool
+    private let standIn = Server(tools: { [] }, write: { _ in })
     private let output: (Data) -> Void
     private let patience: TimeInterval
     private let state = NSCondition()
@@ -21,8 +24,10 @@ public final class Relay {
     private var inputClosed = false
 
     /// `patience` is how long a new request waits for the app to come back before it fails.
-    public init(app: FileHandle, patience: TimeInterval = 15, connect: @escaping () throws -> FileHandle, output: @escaping (Data) -> Void) {
-        self.app = app; self.patience = patience; self.connect = connect; self.output = output
+    /// Without an `app`, it starts by waiting for one.
+    public init(app: FileHandle?, patience: TimeInterval = 15, wasQuit: @escaping () -> Bool = { BridgeSocket.wasQuit },
+                connect: @escaping () throws -> FileHandle, output: @escaping (Data) -> Void) {
+        self.app = app; self.patience = patience; self.wasQuit = wasQuit; self.connect = connect; self.output = output
     }
 
     /// Returns when the client has closed its side and running calls have been answered.
@@ -34,9 +39,11 @@ public final class Relay {
             inputClosed = true
             if let app { shutdown(app.fileDescriptor, SHUT_WR) }
         }
-        while let current = locked({ app }) {
-            forEachLine(in: current, fromApp)
-            guard dropped() else { return }
+        while true {
+            if let current = locked({ app }) {
+                forEachLine(in: current, fromApp)
+                guard dropped() else { return }
+            }
             while !reconnect() {
                 if locked({ inputClosed }) { return }
                 usleep(500_000)
@@ -49,15 +56,27 @@ public final class Relay {
         let method = message?["method"] as? String ?? ""
         state.lock(); defer { state.unlock() }
         let deadline = Date().addingTimeInterval(patience)
-        while app == nil, state.wait(until: deadline) {}
+        while app == nil, !wasQuit(), state.wait(until: deadline) {}
         if method == "initialize" { introduction = message }
         if method == "notifications/initialized" { ready = line }
         if let id = message?["id"], !method.isEmpty {
+            if app == nil, wasQuit(), let message { return answerClosed(message, id: id, method: method) }
             guard app != nil else { return emit(Self.failure(id, "\(Product.name) is not running. Ask the user to open it, then try again.")) }
             unanswered["\(id)"] = (id, method, line)
         }
         // A failed write means the app is gone. The reading side notices and answers what is left.
         try? app?.write(contentsOf: line + Data([0x0A]))
+    }
+
+    private func answerClosed(_ message: JSON, id: Any, method: String) {
+        let closed = "The user quit \(Product.name), so its tools are unavailable. Don't open it yourself. If you need it, ask the user to open it; the tools then appear without a new session."
+        if method == "tools/call" { return emit(Self.failure(id, closed)) }
+        guard var reply = standIn.handle(message) else { return }
+        if method == "initialize", var result = reply["result"] as? JSON {
+            result["instructions"] = closed + "\n\n" + (result["instructions"] as? String ?? "")
+            reply["result"] = result
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: reply, options: .withoutEscapingSlashes) { emit(data) }
     }
 
     private func fromApp(_ line: Data) {

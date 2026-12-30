@@ -33,7 +33,9 @@ Choices are kept in the login keychain. Another program can't read or forge them
 
 ## Restarts
 
-When the app restarts, the tool introduces the client again. Calls that were running are answered with an error and never repeated. Screen control has to be approved again, unless Always Allow was chosen. If the app was quit, the tool doesn't open it again; calls wait 15 seconds and then say so.
+When the app restarts, the tool introduces the client again. Calls that were running are answered with an error and never repeated. Screen control has to be approved again, unless Always Allow was chosen. If the app doesn't come back, calls wait 15 seconds and then say so.
+
+A new agent session opens the app if it isn't running, unless the user quit it. Then the app stays closed until the user opens it, or it starts at login. Sessions that start meanwhile have no tools and tell the agent why; the tools appear once the app is open. Logging out, restarting the Mac, updates and force quitting don't count as quitting. The note is the file `kurbel.sock.quit` next to the socket.
 
 ## For developers
 

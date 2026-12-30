@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var activity: NSWindow?
     private(set) var welcome: NSWindow?
     private lazy var border = ControlBorder(model: model)
+    private var isServing = false
 
     init(store: PolicyStore = KeychainStore(service: Bundle.main.bundleIdentifier ?? Product.command)) {
         let gate = Gate(store: store)
@@ -38,7 +39,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // macOS doesn't report permission changes, so look again while someone can see them.
             if NSApp.isActive { model.refresh() }
         }
-        do { try BridgeSocket.listen(model.host.serve) } catch { Log.write("host: \(error)"); NSApp.terminate(nil) }
+        do {
+            try BridgeSocket.listen(model.host.serve)
+            isServing = true
+            BridgeSocket.wasQuit = false
+        } catch { Log.write("host: \(error)"); NSApp.terminate(nil) }
         model.refresh()
         Log.write("app started")
         lookForUpdates()
@@ -48,6 +53,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self, !UserDefaults.standard.bool(forKey: WelcomeView.seen), model.host.agents.isEmpty else { return }
             showWelcome()
         }
+    }
+
+    /// After the user quits, agents leave the app closed. Logging out, restarting the Mac and updates don't count:
+    /// macOS gives a reason for the first two, and the updater and scripts/app.sh end the app with a signal, which doesn't come through here.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let reason = NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: FourCharCode(kAEQuitReason))?.enumCodeValue ?? 0
+        if isServing, reason == 0 || reason == FourCharCode(kAEQuitAll) {
+            BridgeSocket.wasQuit = true
+            Log.write("app quit by the user")
+        }
+        return .terminateNow
     }
 
     func showWelcome() {

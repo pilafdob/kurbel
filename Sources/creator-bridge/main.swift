@@ -1,7 +1,7 @@
 import BridgeCore
 import Foundation
 
-// kurbel                      MCP over stdio, forwarded to the menu bar app (started if needed). Reconnects if the app restarts
+// kurbel                      MCP over stdio, forwarded to the menu bar app (started if needed, unless the user quit it). Reconnects if the app restarts
 // kurbel serve                MCP over stdio without the app: background tools only
 // kurbel tools                list tools
 // kurbel hold <output>        internal: keeps Compressor awake during a render
@@ -13,6 +13,7 @@ arguments.removeAll { $0 == "--local" }
 /// The app this tool is embedded in (Contents/Helpers), or the one next to a development build.
 func openApp() throws -> FileHandle {
     if let handle = try? BridgeSocket.connect() { return handle }
+    if BridgeSocket.wasQuit { throw BridgeError("The user quit \(Product.name). Ask them to open it, then try again.") }
     let executable = Bundle.main.executableURL!.resolvingSymlinksInPath()
     let embedded = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     guard embedded.pathExtension == "app" else { throw BridgeError("Open \(Product.name) first, or use the copy of this tool inside it.") }
@@ -45,7 +46,7 @@ let localTools = VideoTools.all + BlenderTools.all
 do {
     switch arguments.first {
     case nil:
-        let relay = Relay(app: try openApp(), connect: BridgeSocket.connect) { FileHandle.standardOutput.write($0) }
+        let relay = Relay(app: BridgeSocket.wasQuit ? try? BridgeSocket.connect() : try openApp(), connect: BridgeSocket.connect) { FileHandle.standardOutput.write($0) }
         // Claude closing its side ends the relay once running calls have answered, or after two minutes.
         relay.onInputClosed = { DispatchQueue.global().asyncAfter(deadline: .now() + 120) { exit(0) } }
         relay.run(input: .standardInput)

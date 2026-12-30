@@ -14,6 +14,14 @@ public enum BridgeSocket {
             .appendingPathComponent("Library/Application Support/\(Product.name)/kurbel.sock").path
     }
 
+    /// Whether the user quit the app. Then only they open it again, not an agent. The app notes it on the way out and forgets it at launch.
+    public static var wasQuit: Bool {
+        get { FileManager.default.fileExists(atPath: path + ".quit") }
+        set {
+            if newValue { FileManager.default.createFile(atPath: path + ".quit", contents: nil) } else { unlink(path + ".quit") }
+        }
+    }
+
     private static func address() throws -> sockaddr_un {
         var address = sockaddr_un()
         address.sun_family = sa_family_t(AF_UNIX)

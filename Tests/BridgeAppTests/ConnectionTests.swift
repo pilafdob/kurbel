@@ -169,4 +169,45 @@ private func tool(_ name: String, _ run: @escaping (Arguments) throws -> [JSON])
         try input.fileHandleForWriting.close()
         #expect(ended.wait(timeout: .now() + 5) == .success)
     }
+
+    @Test func theAppStaysClosedAfterTheUserQuitsIt() throws {
+        #expect(!BridgeSocket.wasQuit)
+        BridgeSocket.wasQuit = true
+        #expect(BridgeSocket.wasQuit)
+        let lock = NSLock()
+        var isOpen = false
+        let input = Pipe(), output = Pipe()
+        let relay = Relay(app: nil, patience: 60, connect: {
+            guard lock.withLock({ isOpen }) else { throw BridgeError("closed") }
+            return try BridgeSocket.connect()
+        }) { output.fileHandleForWriting.write($0) }
+        let ended = DispatchSemaphore(value: 0)
+        Thread.detachNewThread { relay.run(input: input.fileHandleForReading); ended.signal() }
+        let client = TestClient(read: output.fileHandleForReading, write: input.fileHandleForWriting)
+        try client.request(9, "initialize", ["clientInfo": ["name": "early"], "protocolVersion": "2025-06-18"])
+        #expect((try client.reply(9)["instructions"] as? String)?.hasPrefix("The user quit") == true)
+        try client.send(["method": "notifications/initialized"])
+        #expect(try client.tools(1).isEmpty)
+        try client.request(2, "tools/call", ["name": "status"])
+        #expect(text(try client.reply(2)).contains("ask the user to open it"))
+        #expect(host.agents.isEmpty)
+
+        BridgeSocket.wasQuit = false
+        #expect(!BridgeSocket.wasQuit)
+        lock.withLock { isOpen = true }
+        _ = try client.wait { $0["method"] as? String == "notifications/tools/list_changed" }
+        #expect(try client.tools(3).contains("status"))
+        #expect(host.agents.first?.client.name == "early")
+
+        try input.fileHandleForWriting.close()
+        #expect(ended.wait(timeout: .now() + 5) == .success)
+    }
+
+    @Test func aSessionCanEndWhileTheAppIsClosed() throws {
+        let input = Pipe(), ended = DispatchSemaphore(value: 0)
+        let relay = Relay(app: nil, wasQuit: { true }, connect: { throw BridgeError("closed") }) { _ in }
+        Thread.detachNewThread { relay.run(input: input.fileHandleForReading); ended.signal() }
+        try input.fileHandleForWriting.close()
+        #expect(ended.wait(timeout: .now() + 5) == .success)
+    }
 }
